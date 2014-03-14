@@ -79,7 +79,7 @@
 		return TRUE;
 	}
 
-	function getPoints($gpxPath,$gpxOffset = 10, $donotreducegpx)
+	function getPoints($gpxPath,$gpxOffset = 10, $donotreducegpx, $distancetype)
 	{
 
 		$points = array();
@@ -92,7 +92,7 @@
 				
 		if (file_exists($gpxPath))
 		{
-			$points = @parseXml($gpxPath, $gpxOffset);			
+			$points = @parseXml($gpxPath, $gpxOffset, $distancetype);			
 		}
 		else
 		{
@@ -117,6 +117,7 @@
 							unset($points->dist[$i]);						
 							unset($points->speed[$i]);						
 							unset($points->hr[$i]);
+							unset($points->atemp[$i]);
 							unset($points->cad[$i]);
 							unset($points->grade[$i]);
 						}
@@ -125,7 +126,7 @@
 		return $points;
 	}
 
-	function parseXml($filePath, $gpxOffset)
+	function parseXml($filePath, $gpxOffset, $distancetype)
 	{
 
 		$points = null;
@@ -137,6 +138,7 @@
 		$points->dist = array();
 		$points->speed = array();
 		$points->hr = array();
+		$points->atemp = array();	
 		$points->cad = array();
 		$points->grade = array();
 		
@@ -195,6 +197,7 @@
 					$time = $trkpt->time;
 					$speed = (float)$trkpt->speed;
 					$hr = 0;
+					$atemp = 0;
 					$cad = 0;
 					$grade = 0;
 
@@ -211,6 +214,14 @@
 							}
 						}
 						
+						$_atemp = @$trkpt->xpath('extensions/gpxtpx:TrackPointExtension/gpxtpx:atemp/text() | extensions/TrackPointExtension/atemp/text()');
+						if ($_atemp)
+						{
+							foreach ($_atemp as $node) {
+								$atemp = (float)$node;
+							}
+						}
+						
 						$_cad = @$trkpt->xpath('extensions/gpxtpx:TrackPointExtension/gpxtpx:cad/text() | extensions/TrackPointExtension/cad/text()');
 						if ($_cad)
 						{
@@ -224,15 +235,16 @@
 					{
 						//Base Case
 
-						array_push($points->dt,   strtotime($time));
-						array_push($points->lat,  (float)$lat);
-						array_push($points->lon,  (float)$lon);
-						array_push($points->ele,  (float)round($ele,2));
-						array_push($points->dist, (float)round($dist,2));
-						array_push($points->speed, 0);
-						array_push($points->hr,    $hr);
-						array_push($points->cad,   $cad);
-						array_push($points->grade,   $grade);
+						array_push($points->dt,   		strtotime($time));
+						array_push($points->lat,  		(float)$lat);
+						array_push($points->lon,  		(float)$lon);
+						array_push($points->ele,  		(float)round($ele,2));
+						array_push($points->dist, 		(float)round($dist,2));
+						array_push($points->speed, 		0);
+						array_push($points->hr,    		$hr);
+						array_push($points->atemp,    	$atemp);
+						array_push($points->cad,   		$cad);
+						array_push($points->grade,   	$grade);
 						
 						$lastLat=$lat;
 						$lastLon=$lon;
@@ -242,7 +254,7 @@
 					else
 					{
 						//Normal Case
-						$offset = calculateDistance((float)$lat, (float)$lon, (float)$ele, (float)$lastLat, (float)$lastLon, (float)$lastEle);
+						$offset = calculateDistance((float)$lat, (float)$lon, (float)$ele, (float)$lastLat, (float)$lastLon, (float)$lastEle, $distancetype);
 						$dist = $dist + $offset;
 						
 						$points->totalLength = $dist;
@@ -297,7 +309,10 @@
 							array_push($points->ele,   (float)round($ele, 2) );
 							array_push($points->dist,  (float)round($dist, 2) );
 							array_push($points->speed, (float)round($avgSpeed, 1) );
-							array_push($points->hr, $hr);
+							array_push($points->hr, 	$hr);
+							array_push($points->atemp,	$atemp);
+							
+							
 							array_push($points->cad, $cad);
 							array_push($points->grade, (float)round($grade, 2) );
 							
@@ -322,6 +337,7 @@
 				array_push($points->dist, null);
 				array_push($points->speed, null);
 				array_push($points->hr, null);
+				array_push($points->atemp, null);
 				array_push($points->cad, null);
 				array_push($points->grade, null);
 				
@@ -340,6 +356,7 @@
 				array_pop($points->dist, null);
 				array_pop($points->speed, null);
 				array_pop($points->hr, null);
+				array_pop($points->atemp, null);
 				array_pop($points->cad, null);
 				array_pop($points->grade, null);
 			
@@ -389,6 +406,7 @@
 						array_push($points->dist,  0 );
 						array_push($points->speed, 0 );
 						array_push($points->hr,    0 );
+						array_push($points->atemp, 0 );
 						array_push($points->cad,   0 );
 						array_push($points->grade, 0 );
 						$lastLat=$lat;
@@ -397,7 +415,7 @@
 					else
 					{
 						//Normal Case
-						$offset = calculateDistance($lat, $lon, 0,$lastLat, $lastLon, 0);
+						$offset = calculateDistance($lat, $lon, 0,$lastLat, $lastLon, 0, $distancetype);
 						$dist = $dist + $offset;
 						if (((float) $offset + (float) $lastOffset) > $gpxOffset)
 						{
@@ -409,6 +427,7 @@
 							array_push($points->dist,  0 );
 							array_push($points->speed, 0 );	
 							array_push($points->hr,    0 );
+							array_push($points->atemp, 0 );
 							array_push($points->cad,   0 );
 							array_push($points->grade, 0 );
 						}
@@ -454,6 +473,7 @@
 							array_push($points->dist,  0 );
 							array_push($points->speed, 0 );
 							array_push($points->hr,    0 );
+							array_push($points->atemp, 0 );
 							array_push($points->cad,   0 );
 							array_push($points->grade, 0 );
 							$lastLat=$lat;
@@ -462,7 +482,7 @@
 						else
 						{
 							//Normal Case
-							$offset = calculateDistance($lat, $lon, 0,$lastLat, $lastLon, 0);
+							$offset = calculateDistance($lat, $lon, 0,$lastLat, $lastLon, 0, $distancetype);
 							$dist = $dist + $offset;
 							if (((float) $offset + (float) $lastOffset) > $gpxOffset)
 							{
@@ -474,6 +494,7 @@
 								array_push($points->dist,  0 );
 								array_push($points->speed, 0 );	
 								array_push($points->hr,    0 );
+								array_push($points->atemp, 0 );
 								array_push($points->cad,   0 );
 								array_push($points->grade, 0 );
 							}
@@ -499,7 +520,6 @@
 
 				}
 			}
-		
 		
 		}
 		
@@ -543,15 +563,33 @@
 		return (float)($degrees * 3.1415926535897932385 / 180);
 	}
 	
-	function calculateDistance($lat1,$lon1,$ele1,$lat2,$lon2,$ele2)
+	function calculateDistance($lat1,$lon1,$ele1,$lat2,$lon2,$ele2,$distancetype)
 	{
-		$alpha = (float)sin((float)toRadians((float) $lat2 - (float) $lat1) / 2);
-		$beta = (float)sin((float)toRadians((float) $lon2 - (float) $lon1) / 2);
-		//Distance in meters
-		$a = (float) ( (float)$alpha * (float)$alpha) +  (float) ( (float)cos( (float)toRadians($lat1)) * (float)cos( (float)toRadians($lat2)) * (float)$beta * (float)$beta );
-		$dist = 2 * 6369628.75 * (float)atan2((float)sqrt((float)$a), (float)sqrt(1 - (float) $a));
-		$d = (float)sqrt((float)pow((float)$dist, 2) + pow((float) $lat1 - (float)$lat2, 2));	
-		return sqrt((float)pow((float)$ele1-(float)$ele2,2)+(float)pow((float)$d,2));
+	
+		if ($distancetype == '2') // climb
+		{
+			return (float)$ele1 - (float)$ele2;
+		}
+		else if ($distancetype == '1') // flat
+		{
+			$alpha = (float)sin((float)toRadians((float) $lat2 - (float) $lat1) / 2);
+			$beta = (float)sin((float)toRadians((float) $lon2 - (float) $lon1) / 2);
+			//Distance in meters
+			$a = (float) ( (float)$alpha * (float)$alpha) +  (float) ( (float)cos( (float)toRadians($lat1)) * (float)cos( (float)toRadians($lat2)) * (float)$beta * (float)$beta );
+			$dist = 2 * 6369628.75 * (float)atan2((float)sqrt((float)$a), (float)sqrt(1 - (float) $a));
+			return (float)sqrt((float)pow((float)$dist, 2) + pow((float) $lat1 - (float)$lat2, 2));	
+		}
+		else // normal
+		{
+			$alpha = (float)sin((float)toRadians((float) $lat2 - (float) $lat1) / 2);
+			$beta = (float)sin((float)toRadians((float) $lon2 - (float) $lon1) / 2);
+			//Distance in meters
+			$a = (float) ( (float)$alpha * (float)$alpha) +  (float) ( (float)cos( (float)toRadians($lat1)) * (float)cos( (float)toRadians($lat2)) * (float)$beta * (float)$beta );
+			$dist = 2 * 6369628.75 * (float)atan2((float)sqrt((float)$a), (float)sqrt(1 - (float) $a));
+			$d = (float)sqrt((float)pow((float)$dist, 2) + pow((float) $lat1 - (float)$lat2, 2));	
+			return sqrt((float)pow((float)$ele1-(float)$ele2,2)+(float)pow((float)$d,2));
+		}
+
 	}
 	
 	function my_date_diff($old_date, $new_date) {
