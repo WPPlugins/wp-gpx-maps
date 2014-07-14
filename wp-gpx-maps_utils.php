@@ -79,7 +79,7 @@
 		return TRUE;
 	}
 
-	function getPoints($gpxPath,$gpxOffset = 10, $donotreducegpx, $distancetype)
+	function getPoints($gpxPath, $gpxOffset = 10, $donotreducegpx, $distancetype)
 	{
 
 		$points = array();
@@ -96,7 +96,7 @@
 		}
 		else
 		{
-			echo "File $gpxPath not found!";
+			echo "WP GPX Maps Error: File $gpxPath not found!";
 		}
 		
 		// reduce the points to around 200 to speedup
@@ -160,8 +160,6 @@
 		$gpx->registerXPathNamespace('11', 'http://www.topografix.com/GPX/1/1'); 	
 		$gpx->registerXPathNamespace('gpxtpx', 'http://www.garmin.com/xmlschemas/TrackPointExtension/v1'); 
 		
-		$count_wpt = count( $gpx->xpath('//wpt | //10:wpt | //11:wpt') );
-		
 		$nodes = $gpx->xpath('//trk | //10:trk | //11:trk');
 		
 		//normal gpx
@@ -203,32 +201,21 @@
 
 					if (isset($trkpt->extensions))
 					{				
-					
+
 						$trkpt->registerXPathNamespace('gpxtpx', 'http://www.garmin.com/xmlschemas/TrackPointExtension/v1');
 						
-						$_hr = @$trkpt->xpath('extensions/gpxtpx:TrackPointExtension/gpxtpx:hr/text() | extensions/TrackPointExtension/hr/text()');
-						if ($_hr)
+						$_ext = @$trkpt->xpath('extensions/gpxtpx:TrackPointExtension | extensions/TrackPointExtension');
+						
+						if ($_ext)
 						{
-							foreach ($_hr as $node) {
-								$hr = (float)$node;
+							if ($_ext[0])
+							{
+								$hr =    @$_ext[0]->hr;
+								$atemp = @$_ext[0]->atemp;
+								$cad =   @$_ext[0]->cad;
 							}
 						}
 						
-						$_atemp = @$trkpt->xpath('extensions/gpxtpx:TrackPointExtension/gpxtpx:atemp/text() | extensions/TrackPointExtension/atemp/text()');
-						if ($_atemp)
-						{
-							foreach ($_atemp as $node) {
-								$atemp = (float)$node;
-							}
-						}
-						
-						$_cad = @$trkpt->xpath('extensions/gpxtpx:TrackPointExtension/gpxtpx:cad/text() | extensions/TrackPointExtension/cad/text()');
-						if ($_cad)
-						{
-							foreach ($_cad as $node) {
-								$cad = (float)$node;
-							}
-						}
 					}
 
 					if ($lastLat == 0 && $lastLon == 0)
@@ -241,9 +228,9 @@
 						array_push($points->ele,  		(float)round($ele,2));
 						array_push($points->dist, 		(float)round($dist,2));
 						array_push($points->speed, 		0);
-						array_push($points->hr,    		$hr);
-						array_push($points->atemp,    	$atemp);
-						array_push($points->cad,   		$cad);
+						array_push($points->hr,    		(float)$hr);
+						array_push($points->atemp,    	(float)$atemp);
+						array_push($points->cad,   		(float)$cad);
 						array_push($points->grade,   	$grade);
 						
 						$lastLat=$lat;
@@ -510,15 +497,7 @@
 					unset($nodes);
 					
 				}
-				else
-				{	
-				
-					if ($count_wpt == 0)
-					{
-						echo "Empty Gpx or not supported File!";					
-					}
 
-				}
 			}
 		
 		}
@@ -532,8 +511,13 @@
 		$points = array();
 		if (file_exists($gpxPath))
 		{
-			$points = array();
-			$gpx = simplexml_load_file($gpxPath);	
+			try {
+				$gpx = simplexml_load_file($gpxPath);	    
+			} catch (Exception $e) {
+				echo "WP GPX Maps Error: Cant parse xml file " . $gpxPath;
+				return $points;
+			}
+		
 			$gpx->registerXPathNamespace('10', 'http://www.topografix.com/GPX/1/0'); 
 			$gpx->registerXPathNamespace('11', 'http://www.topografix.com/GPX/1/1'); 
 			$nodes = $gpx->xpath('//wpt | //10:wpt | //11:wpt');
