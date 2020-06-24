@@ -2,7 +2,7 @@
 
 	require_once( ABSPATH . 'wp-admin/includes/file.php' );
 
-	require_once( 'wp-gpx-maps_utils_nggallery.php' );
+	require_once( 'wp-gpx-maps-utils-nggallery.php' );
 
 function wpgpxmaps_getAttachedImages( $dt, $lat, $lon, $dtoffset, &$error ) {
 
@@ -18,7 +18,7 @@ function wpgpxmaps_getAttachedImages( $dt, $lat, $lon, $dtoffset, &$error ) {
 			'post_mime_type' => 'image',
 			'order'          => 'ASC',
 			'orderby'        => 'menu_order ASC',
-		));
+		) );
 
 		foreach ( $attachments as $attachment_id => $attachment ) {
 
@@ -26,34 +26,33 @@ function wpgpxmaps_getAttachedImages( $dt, $lat, $lon, $dtoffset, &$error ) {
 			$img_thmb     = wp_get_attachment_image_src( $attachment_id, 'thumbnail' );
 			$img_metadata = wp_get_attachment_metadata( $attachment_id );
 
-			$item = array();
-			$item["data"] = wp_get_attachment_link( $attachment_id, array( 105, 105 ) );
+			$item         = array();
+			$item['data'] = wp_get_attachment_link( $attachment_id, array( 105, 105 ) );
 
 			if ( is_callable( 'exif_read_data' ) ) {
 					$exif = @exif_read_data( $img_src[0] );
 				if ( $exif !== false ) {
-					$item["lon"] = getExifGps( $exif["GPSLongitude"], $exif['GPSLongitudeRef'] );
-					$item["lat"] = getExifGps( $exif["GPSLatitude"], $exif['GPSLatitudeRef'] );
-					if ( ( $item["lat"] != 0 ) || ( $item["lon"] != 0 ) ) {
-							$result[] = $item;
-						} elseif ( isset( $p->imagedate ) ) {
-							$_dt   = strtotime( $p->imagedate ) + $dtoffset;
-							$_item = findItemCoordinate( $_dt, $dt, $lat, $lon );
+					$item['lon'] = getExifGps( $exif['GPSLongitude'], $exif['GPSLongitudeRef'] );
+					$item['lat'] = getExifGps( $exif['GPSLatitude'], $exif['GPSLatitudeRef'] );
+					if ( ( $item['lat'] != 0 ) || ( $item['lon'] != 0 ) ) {
+						$result[] = $item;
+					} elseif ( isset( $p->imagedate ) ) {
+						$_dt   = strtotime( $p->imagedate ) + $dtoffset;
+						$_item = findItemCoordinate( $_dt, $dt, $lat, $lon );
 						if ( $_item != null ) {
-							$item["lat"] = $_item["lat"];
-							$item["lon"] = $_item["lon"];
-							$result[] = $item;
+							$item['lat'] = $_item['lat'];
+							$item['lon'] = $_item['lon'];
+							$result[]    = $item;
 						}
 					}
 				}
 			} else {
-				$error .= "Sorry, <a href='http://php.net/manual/en/function.exif-read-data.php' target='_blank' >exif_read_data</a> function not found! check your hosting..<br />";
+				$error .= "Sorry, <a href='http://php.net/manual/en/function.exif-read-data.php' target='_blank' >exif_read_data</a> function not found! check your hosting.<br />";
 			}
 		}
 	} catch ( Exception $e ) {
 			$error .= 'Error When Retrieving attached images: $e <br />';
 	}
-
 		return $result;
 }
 
@@ -68,10 +67,9 @@ function gpxFolderPath() {
 	$upload_dir  = wp_upload_dir();
 	$uploadsPath = $upload_dir['basedir'];
 
-	if ( current_user_can( 'manage_options' ) ){
+	if ( current_user_can( 'manage_options' ) ) {
 			$ret = $uploadsPath . DIRECTORY_SEPARATOR . 'gpx';
-	}
-	elseif ( current_user_can( 'publish_posts' ) ) {
+	} elseif ( current_user_can( 'publish_posts' ) ) {
 			global $current_user;
 			wp_get_current_user();
 			$ret = $uploadsPath . DIRECTORY_SEPARATOR . 'gpx' . DIRECTORY_SEPARATOR . $current_user->user_login;
@@ -106,8 +104,7 @@ function relativeGpxCacheFolderPath() {
 
 function wpgpxmaps_recursive_remove_directory( $directory, $empty = false ) {
 
-	if ( substr( $directory, -1 ) == '/' )
-	{
+	if ( substr( $directory, -1 ) == '/' ) {
 		$directory = substr( $directory, 0, -1 );
 	}
 	if ( ! file_exists( $directory ) || ! is_dir( $directory ) ) {
@@ -125,7 +122,7 @@ function wpgpxmaps_recursive_remove_directory( $directory, $empty = false ) {
 			}
 		}
 		closedir( $handle );
-		if ( $empty == false ) {
+		if ( false == $empty ) {
 			if ( ! rmdir( $directory ) ) {
 				return false;
 			}
@@ -203,7 +200,7 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 
 	$gpx = simplexml_load_file( $filePath );
 
-	if ( $gpx === false )
+	if ( false === $gpx )
 		return;
 
 		$gpx->registerXPathNamespace( 'a', 'http://www.topografix.com/GPX/1/0' );
@@ -225,11 +222,11 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 
 			$trkpts = $trk->xpath( '//trkpt | //a:trkpt | //b:trkpt' );
 
-			$lastLat     = 0;
-			$lastLon     = 0;
-			$lastEle     = 0;
-			$lastTime    = 0;
-			//$dist      = 0;
+			$lastLat  = 0;
+			$lastLon  = 0;
+			$lastEle  = 0;
+			$lastTime = 0;
+			// $dist = 0;
 			$lastOffset  = 0;
 			$speedBuffer = array();
 
@@ -251,42 +248,43 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 
 					if ( isset( $arr['ns3:TrackPointExtension'] ) ) {
 						$tpe   = $arr['ns3:TrackPointExtension'];
-						$hr    = @$tpe["ns3:hr"];
-						$atemp = @$tpe["ns3:atemp"];
-						$cad   = @$tpe["ns3:cad"];
+						$hr    = @$tpe['ns3:hr'];
+						$atemp = @$tpe['ns3:atemp'];
+						$cad   = @$tpe['ns3:cad'];
+
 					} elseif ( isset( $arr['TrackPointExtension'] ) ) {
 						$tpe   = $arr['TrackPointExtension'];
-						$hr    = @$tpe["hr"];
-						$atemp = @$tpe["atemp"];
-						$cad   = @$tpe["cad"];
+						$hr    = @$tpe['hr'];
+						$atemp = @$tpe['atemp'];
+						$cad   = @$tpe['cad'];
 					}
 				}
 
-					if ( $lastLat == 0 && $lastLon == 0 ) {
+				if ( 0 == $lastLat && 0 == $lastLon ) {
 
-						/* Base Case  */
-						array_push( $points->dt, strtotime( $time ) );
-						array_push( $points->lat, (float) $lat );
-						array_push( $points->lon, (float) $lon );
-						array_push( $points->ele, (float) round( $ele, 2 ) );
-						array_push( $points->dist, (float) round( $dist, 2 ) );
-						array_push( $points->speed, 0 );
-						array_push( $points->hr, (float) $hr );
-						array_push( $points->atemp, (float) $atemp );
-						array_push( $points->cad, (float) $cad );
-						array_push( $points->grade, $grade );
+					/* Base Case  */
+					array_push( $points->dt, strtotime( $time ) );
+					array_push( $points->lat, (float) $lat );
+					array_push( $points->lon, (float) $lon );
+					array_push( $points->ele, (float) round( $ele, 2 ) );
+					array_push( $points->dist, (float) round( $dist, 2 ) );
+					array_push( $points->speed, 0 );
+					array_push( $points->hr, (float) $hr );
+					array_push( $points->atemp, (float) $atemp );
+					array_push( $points->cad, (float) $cad );
+					array_push( $points->grade, $grade );
 
-						$lastLat  = $lat;
-						$lastLon  = $lon;
-						$lastEle  = $ele;
-						$lastTime = $time;
+					$lastLat  = $lat;
+					$lastLon  = $lon;
+					$lastEle  = $ele;
+					$lastTime = $time;
 				} else {
 
-						/* Normal Case  */
-						$offset = calculateDistance( (float) $lat, (float) $lon, (float) $ele, (float) $lastLat, (float) $lastLon, (float) $lastEle, $distancetype );
-						$dist = $dist + $offset;
+					/* Normal Case  */
+					$offset = calculateDistance( (float) $lat, (float) $lon, (float) $ele, (float) $lastLat, (float) $lastLon, (float) $lastEle, $distancetype );
+					$dist   = $dist + $offset;
 
-						$points->totalLength = $dist;
+					$points->totalLength = $dist;
 
 					if ( $speed == 0 ) {
 							$datediff = (float) my_date_diff( $lastTime, $time );
@@ -295,8 +293,8 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 						}
 					}
 
-						if ( $ele != 0 && $lastEle != 0 ) {
-							$deltaEle = (float) ( $ele - $lastEle );
+					if ( $ele != 0 && $lastEle != 0 ) {
+						$deltaEle = (float) ( $ele - $lastEle );
 
 						if ( (float) $ele > (float) $lastEle ) {
 							$points->totalEleUp += $deltaEle;
@@ -306,100 +304,94 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 						$grade = $deltaEle / $offset * 100;
 					}
 
-						array_push( $speedBuffer, $speed );
+					array_push( $speedBuffer, $speed );
 
-						if ( ( (float) $offset + (float) $lastOffset ) > $gpxOffset ) {
-							/* Bigger Offset -> write coordinate */
-							$avgSpeed = 0;
+					if ( ( (float) $offset + (float) $lastOffset ) > $gpxOffset ) {
+						/* Bigger Offset -> write coordinate */
+						$avgSpeed = 0;
 
 						foreach ( $speedBuffer as $s ) {
-								$avgSpeed += $s;
+							$avgSpeed += $s;
 						}
 
-							$avgSpeed = $avgSpeed / count( $speedBuffer );
-							$speedBuffer = array();
+						$avgSpeed    = $avgSpeed / count( $speedBuffer );
+						$speedBuffer = array();
 
-							$lastOffset = 0;
+						$lastOffset = 0;
 
-							array_push( $points->dt, strtotime( $time ) );
-							array_push( $points->lat, (float) $lat );
-							array_push( $points->lon, (float) $lon );
-							array_push( $points->ele, (float) round( $ele, 2 ) );
-							array_push( $points->dist, (float) round( $dist, 2 ) );
-							array_push( $points->speed, (float) round( $avgSpeed, 1 ) );
-							array_push( $points->hr, $hr );
-							array_push( $points->atemp,	$atemp );
-							array_push( $points->cad, $cad );
-							array_push( $points->grade, (float) round( $grade, 2 ) );
-
+						array_push( $points->dt, strtotime( $time ) );
+						array_push( $points->lat, (float) $lat );
+						array_push( $points->lon, (float) $lon );
+						array_push( $points->ele, (float) round( $ele, 2 ) );
+						array_push( $points->dist, (float) round( $dist, 2 ) );
+						array_push( $points->speed, (float) round( $avgSpeed, 1 ) );
+						array_push( $points->hr, $hr );
+						array_push( $points->atemp,	$atemp );
+						array_push( $points->cad, $cad );
+						array_push( $points->grade, (float) round( $grade, 2 ) );
 					} else {
-							/* Smoller Offset -> continue.. */
-							$lastOffset = (float) $lastOffset + (float) $offset;
+						/* Smoller Offset -> continue.. */
+						$lastOffset = (float) $lastOffset + (float) $offset;
 					}
 				}
-					$lastLat  = $lat;
-					$lastLon  = $lon;
-					$lastEle  = $ele;
-					$lastTime = $time;
-
+				$lastLat  = $lat;
+				$lastLon  = $lon;
+				$lastEle  = $ele;
+				$lastTime = $time;
 			}
+			array_push( $points->dt, null );
+			array_push( $points->lat, null );
+			array_push( $points->lon, null );
+			array_push( $points->ele, null );
+			array_push( $points->dist, null );
+			array_push( $points->speed, null );
+			array_push( $points->hr, null );
+			array_push( $points->atemp, null );
+			array_push( $points->cad, null );
+			array_push( $points->grade, null );
 
-				array_push( $points->dt, null );
-				array_push( $points->lat, null );
-				array_push( $points->lon, null );
-				array_push( $points->ele, null );
-				array_push( $points->dist, null );
-				array_push( $points->speed, null );
-				array_push( $points->hr, null );
-				array_push( $points->atemp, null );
-				array_push( $points->cad, null );
-				array_push( $points->grade, null );
-
-				unset( $trkpts );
-
+			unset( $trkpts );
 		}
-
-			unset( $nodes );
+		unset( $nodes );
 
 		try {
+			array_pop( $points->dt, null );
+			array_pop( $points->lat, null );
+			array_pop( $points->lon, null );
+			array_pop( $points->ele, null );
+			array_pop( $points->dist, null );
+			array_pop( $points->speed, null );
+			array_pop( $points->hr, null );
+			array_pop( $points->atemp, null );
+			array_pop( $points->cad, null );
+			array_pop( $points->grade, null );
 
-				array_pop( $points->dt, null );
-				array_pop( $points->lat, null );
-				array_pop( $points->lon, null );
-				array_pop( $points->ele, null );
-				array_pop( $points->dist, null );
-				array_pop( $points->speed, null );
-				array_pop( $points->hr, null );
-				array_pop( $points->atemp, null );
-				array_pop( $points->cad, null );
-				array_pop( $points->grade, null );
+			$_time               = array_filter( $points->dt );
+			$_ele                = array_filter( $points->ele );
+			$_dist               = array_filter( $points->dist );
+			$points->maxEle      = max( $_ele );
+			$points->minEle      = min( $_ele );
+			$points->totalLength = max( $_dist );
+			$points->maxTime     = max( $_time );
+			$points->minTime     = min( $_time );
 
-				$_time               = array_filter( $points->dt );
-				$_ele                = array_filter( $points->ele );
-				$_dist               = array_filter( $points->dist );
-				$points->maxEle      = max( $_ele );
-				$points->minEle      = min( $_ele );
-				$points->totalLength = max( $_dist );
-				$points->maxTime     = max( $_time );
-				$points->minTime     = min( $_time );
+			/* Calculating Average Speed */
+			$_speed           = array_filter( $points->speed );
+			$points->avgSpeed = array_sum( $_speed ) / count( $_speed );
 
-				/* Calculating Average Speed */
-				$_speed = array_filter( $points->speed );
-				$points->avgSpeed = array_sum( $_speed ) / count( $_speed );
+			/* Calculating Average Cadence */
+			$_cad           = array_filter( $points->cad );
+			$points->avgCad = (float) round( array_sum( $_cad ) / count( $_cad ), 0 );
 
-				/* Calculating Average Cadence */
-				$_cad = array_filter( $points->cad );
-				$points->avgCad = (float) round( array_sum( $_cad ) / count( $_cad ), 0 );
+			/* Calculating Average Heart Rate */
+			$_hr           = array_filter( $points->hr );
+			$points->avgHr = (float) round( array_sum( $_hr ) / count( $_hr ), 0 );
 
-				/* Calculating Average Heart Rate */
-				$_hr = array_filter( $points->hr );
-				$points->avgHr = (float) round( array_sum( $_hr ) / count( $_hr ), 0 );
+			/* Calculating Average Temperature */
+			$_temp           = array_filter( $points->atemp );
+			$points->avgTemp = (float) round( array_sum( $_temp ) / count( $_temp ), 1 );
 
-				/* Calculating Average Temperature */
-				$_temp = array_filter( $points->atemp );
-				$points->avgTemp = (float) round( array_sum( $_temp ) / count( $_temp ), 1 );
-
-			} catch ( Exception $e ) {
+		} catch ( Exception $e ) {
 		}
 	} else {
 
@@ -421,7 +413,7 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 
 				$lat = $rpt['lat'];
 				$lon = $rpt['lon'];
-				if ( $lastLat == 0 && $lastLon == 0 ) {
+				if ( 0 == $lastLat && 0 == $lastLon ) {
 
 					/* Base Case */
 					array_push( $points->lat, (float) $lat );
@@ -481,7 +473,7 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 
 					$lat = $rtept['lat'];
 					$lon = $rtept['lon'];
-					if ( $lastLat == 0 && $lastLon == 0 ) {
+					if ( 0 == $lastLat && 0 == $lastLon ) {
 
 						/* Base Case */
 						array_push( $points->lat, (float) $lat );
@@ -499,7 +491,7 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 
 						/* Normal Case */
 						$offset = calculateDistance( $lat, $lon, 0, $lastLat, $lastLon, 0, $distancetype );
-						$dist = $dist + $offset;
+						$dist   = $dist + $offset;
 						if ( ( (float) $offset + (float) $lastOffset ) > $gpxOffset ) {
 
 							/* Bigger Offset -> write coordinate */
@@ -516,7 +508,7 @@ function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype ) {
 						} else {
 
 							/* Smoller Offset -> continue.. */
-							$lastOffset= (float) $lastOffset + (float) $offset;
+							$lastOffset = (float) $lastOffset + (float) $offset;
 						}
 					}
 					$lastLat = $lat;
@@ -568,15 +560,15 @@ function wpgpxmaps_getWayPoints( $gpxPath ) {
 				}
 
 					array_push($points, array(
-						"lat"  => (float) $lat,
-						"lon"  => (float) $lon,
-						"ele"  => (float) $ele,
-						"time" => $time,
-						"name" => $name,
-						"desc" => $desc,
-						"sym"  => $sym,
-						"type" => $type,
-						"img"  => $img,
+						'lat'  => (float) $lat,
+						'lon'  => (float) $lon,
+						'ele'  => (float) $ele,
+						'time' => $time,
+						'name' => $name,
+						'desc' => $desc,
+						'sym'  => $sym,
+						'type' => $type,
+						'img'  => $img,
 					));
 			}
 		}
@@ -589,14 +581,14 @@ function toRadians( $degrees ) {
 		return (float) ( $degrees * 3.1415926535897932385 / 180 );
 }
 
-function calculateDistance ( $lat1, $lon1, $ele1, $lat2, $lon2, $ele2, $distancetype ) {
+function calculateDistance( $lat1, $lon1, $ele1, $lat2, $lon2, $ele2, $distancetype ) {
 
 		/* Distance typ: Climb */
-	if ( $distancetype == '2' ) {
+	if ( '2' == $distancetype ) {
 		return (float) $ele1 - (float) $ele2;
 
 		/* Distance typ: Flat */
-	} elseif ( $distancetype == '1' ) {
+	} elseif ( '1' == $distancetype ) {
 		$alpha = (float) sin( (float) toRadians( (float) $lat2 - (float) $lat1 ) / 2 );
 		$beta  = (float) sin( (float) toRadians( (float) $lon2 - (float) $lon1 ) / 2 );
 		/* Distance in meters */
@@ -638,4 +630,3 @@ function date_getDecimals( $date ) {
 		return 0;
 	}
 }
-?>

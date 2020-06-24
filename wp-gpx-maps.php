@@ -3,7 +3,7 @@
  * Plugin Name: WP-GPX-Maps
  * Plugin URI: http://www.devfarm.it/
  * Description: Draws a GPX track with altitude chart
- * Version: 1.7.00
+ * Version: 1.7.01
  * Author: Bastianon Massimo
  * Author URI: http://www.devfarm.it/
  * Text Domain: wp-gpx-maps
@@ -12,29 +12,34 @@
  * @package WP-GPX-Maps
  */
 
-//error_reporting (E_ALL);
+// error_reporting (E_ALL);
 
-require 'wp-gpx-maps_utils.php';
-require 'wp-gpx-maps_admin.php';
+/**
+ * Version of the plugin
+ */
+define( 'WPGPXMAPS_CURRENT_VERSION', '1.7.01' );
 
-add_shortcode( 'sgpx', 'handle_WP_GPX_Maps_Shortcodes' );
-add_shortcode( 'sgpxf', 'handle_WP_GPX_Maps_folder_Shortcodes' );
-register_activation_hook( __FILE__, 'WP_GPX_Maps_install' );
-register_deactivation_hook( __FILE__, 'WP_GPX_Maps_remove' );
-add_filter( 'plugin_action_links', 'WP_GPX_Maps_action_links', 10, 2 );
-add_action( 'wp_print_styles', 'print_WP_GPX_Maps_styles' );
-add_action( 'wp_enqueue_scripts', 'enqueue_WP_GPX_Maps_scripts' );
-add_action( 'admin_enqueue_scripts', 'enqueue_WP_GPX_Maps_scripts_admin' );
-add_action( 'plugins_loaded', 'WP_GPX_Maps_lang_init' );
+require 'wp-gpx-maps-utils.php';
+require 'wp-gpx-maps-admin.php';
 
-function WP_GPX_Maps_lang_init() {
+add_shortcode( 'sgpx', 'wpgpxmaps_handle_shortcodes' );
+add_shortcode( 'sgpxf', 'wpgpxmaps_handle_folder_shortcodes' );
+register_activation_hook( __FILE__, 'wpgpxmaps_install_option' );
+register_deactivation_hook( __FILE__, 'wpgpxmaps_remove_option' );
+add_filter( 'plugin_action_links', 'wpgpxmaps_action_links', 10, 2 );
+add_action( 'wp_enqueue_scripts', 'wpgpxmaps_enqueue_scripts' );
+add_action( 'admin_enqueue_scripts', 'wpgpxmaps_enqueue_scripts_admin' );
+add_action( 'plugins_loaded', 'wpgpxmaps_lang_init' );
+
+function wpgpxmaps_lang_init() {
 
 	if ( function_exists( 'load_plugin_textdomain' ) ) {
 		load_plugin_textdomain( 'wp-gpx-maps', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 	}
+
 }
 
-function WP_GPX_Maps_action_links( $links, $file ) {
+function wpgpxmaps_action_links( $links, $file ) {
 
 	static $this_plugin;
 
@@ -57,36 +62,47 @@ function WP_GPX_Maps_action_links( $links, $file ) {
 		array_unshift( $links, $settings_link );
 	}
 	return $links;
+
 }
 
-function enqueue_WP_GPX_Maps_scripts_admin( $hook ) {
+function wpgpxmaps_enqueue_scripts_admin( $hook ) {
 
 	if ( strpos( $hook, 'WP-GPX-Maps' ) !== false ) {
 
 		/* Admin Style CSS */
-		wp_register_style( 'admin-stye', plugins_url( 'css/admin-style.css', __FILE__ ), array(), '1.0.0' );
-		wp_enqueue_style( 'admin-stye' );
+		wp_register_style( 'admin-style', plugins_url( 'css/admin-style.css', __FILE__ ), array(), '1.0.0' );
+		wp_enqueue_style( 'admin-style' );
 		/* mColorPicker */
 		wp_register_script( 'mColorPicker', plugins_url( '/js/mColorPicker_min.js', __FILE__ ), array(), '1.0 r39' );
 		wp_enqueue_script( 'mColorPicker' );
 		/* bootstrap-table */
-		wp_register_script( 'bootstrap-table', plugins_url( '/js/bootstrap-table.min.js', __FILE__ ), array(), '1.11.1' );
+		wp_register_script( 'bootstrap-table', plugins_url( '/js/bootstrap-table.js', __FILE__ ), array(), '1.13.2' );
 		wp_enqueue_script( 'bootstrap-table' );
-		wp_register_style( 'bootstrap-table', plugins_url( '/css/bootstrap-table.min.css', __FILE__ ), array(), '1.11.1' );
+		wp_register_style( 'bootstrap-table', plugins_url( '/css/bootstrap-table.css', __FILE__ ), array(), '1.13.2' );
 		wp_enqueue_style( 'bootstrap-table' );
 	}
+
 }
 
-function enqueue_WP_GPX_Maps_scripts() {
+function wpgpxmaps_enqueue_scripts() {
 
-	/* leaflet */
+	/* Output Style CSS */
+	wp_register_style( 'output-style', plugins_url( 'css/wp-gpx-maps-output.css', __FILE__ ), array(), '1.0.0' );
+	wp_enqueue_style( 'output-style' );
+
+	/* Leaflet */
 	wp_register_style( 'leaflet', plugins_url( '/ThirdParties/Leaflet_1.5.1/leaflet.css', __FILE__ ), array(), '1.5.1' );
 	wp_enqueue_style( 'leaflet' );
+
+	/* Leaflet.markercluster */
 	wp_register_style( 'leaflet.markercluster', plugins_url( '/ThirdParties/Leaflet.markercluster-1.4.1/MarkerCluster.css', __FILE__ ), array(), '1.4.1,' );
 	wp_enqueue_style( 'leaflet.markercluster' );
+
+	/* Leaflet.Photo */
 	wp_register_style( 'leaflet.Photo', plugins_url( '/ThirdParties/Leaflet.Photo/Leaflet.Photo.css', __FILE__ ), array(), '0' );
 	wp_enqueue_style( 'leaflet.Photo' );
 
+	/* Leaflet.fullscreen */
 	wp_register_style( 'leaflet.fullscreen', plugins_url( '/ThirdParties/leaflet.fullscreen-1.4.5/Control.FullScreen.css', __FILE__ ), array(), '1.5.1' );
 	wp_enqueue_style( 'leaflet.fullscreen' );
 
@@ -95,84 +111,20 @@ function enqueue_WP_GPX_Maps_scripts() {
 	wp_register_script( 'leaflet.Photo', plugins_url( '/ThirdParties/Leaflet.Photo/Leaflet.Photo.js', __FILE__ ), array( 'leaflet', 'leaflet.markercluster' ), '0' );
 	wp_register_script( 'leaflet.fullscreen', plugins_url( '/ThirdParties/leaflet.fullscreen-1.4.5/Control.FullScreen.js', __FILE__ ), array( 'leaflet' ), '1.4.5' );
 
-	/* chartjs */
+	/* Chartjs */
 	wp_register_script( 'chartjs', plugins_url( '/js/Chart.min.js', __FILE__ ), array(), '2.8.0' );
 
-	wp_register_script( 'WP-GPX-Maps', plugins_url( '/js/WP-GPX-Maps.js', __FILE__ ), array( 'jquery', 'leaflet', 'chartjs' ), '1.6.02' );
+	wp_register_script( 'wp-gpx-maps', plugins_url( 'js/WP-GPX-Maps.js', __FILE__ ), array( 'jquery', 'leaflet', 'chartjs' ), '1.6.02' );
 
+	wp_enqueue_script( 'output-style' );
 	wp_enqueue_script( 'leaflet' );
 	wp_enqueue_script( 'leaflet.markercluster' );
 	wp_enqueue_script( 'leaflet.Photo' );
 	wp_enqueue_script( 'leaflet.fullscreen' );
 	wp_enqueue_script( 'jquery' );
 	wp_enqueue_script( 'chartjs' );
-	wp_enqueue_script( 'WP-GPX-Maps' );
-}
+	wp_enqueue_script( 'wp-gpx-maps' );
 
-function print_WP_GPX_Maps_styles() {
-	?>
-
-<style type="text/css">
-	.wpgpxmaps {
-	clear: both;
-	}
-
-	#content .wpgpxmaps img,
-	.entry-content .wpgpxmaps img,
-	.wpgpxmaps img {
-		max-width: none;
-		width: none;
-		padding: 0;
-		background: none;
-		margin: 0;
-		border: none;
-	}
-
-	.wpgpxmaps .ngimages {
-		display: none;
-	}
-
-	.wpgpxmaps .myngimages {
-		border: 1px solid #fff;
-		position: absolute;
-		cursor: pointer;
-		margin:0;
-		z-index :1;
-	}
-
-	.wpgpxmaps_summary .summarylabel { }
-	.wpgpxmaps_summary .summaryvalue {
-		font-weight: bold;
-	}
-
-	.wpgpxmaps .report {
-		line-height :120%;
-	}
-
-	.wpgpxmaps .gmnoprint div:first-child {  }
-	.wpgpxmaps .wpgpxmaps_osm_footer {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		width: 100%;
-		height: 13px;
-		margin: 0;
-		z-index: 999;
-		background: WHITE;
-		font-size: 12px;
-	}
-
-	.wpgpxmaps .wpgpxmaps_osm_footer span {
-		background: WHITE;
-		padding: 0 6px 6px 6px;
-		vertical-align: baseline;
-		position: absolute;
-		bottom: 0;
-	}
-
-</style>
-	<?php
 }
 
 function wpgpxmaps_findValue( $attr, $attributeName, $optionName, $defaultValue ) {
@@ -191,9 +143,10 @@ function wpgpxmaps_findValue( $attr, $attributeName, $optionName, $defaultValue 
 		$val = $defaultValue;
 	}
 	return $val;
+
 }
 
-function handle_WP_GPX_Maps_folder_Shortcodes( $attr, $content = '' ) {
+function wpgpxmaps_handle_folder_shortcodes( $attr, $content = '' ) {
 
 	$folder         = wpgpxmaps_findValue( $attr, 'folder', '', '' );
 	$pointsoffset   = wpgpxmaps_findValue( $attr, 'pointsoffset', 'wpgpxmaps_pointsoffset', 10 );
@@ -213,23 +166,22 @@ function handle_WP_GPX_Maps_folder_Shortcodes( $attr, $content = '' ) {
 
 		if ( strtolower( substr( $file, - 4 ) ) == '.gpx' ) {
 
-			$gpx = $folder . DIRECTORY_SEPARATOR . $file;
+			$gpx    = $folder . DIRECTORY_SEPARATOR . $file;
 			$points = wpgpxmaps_getPoints( $gpx, $pointsoffset, $donotreducegpx, $distanceType );
 
-			$points_maps = '';
+			$points_maps       = '';
 			$points_graph_dist = '';
-			$points_graph_ele = '';
+			$points_graph_ele  = '';
 
-			if ( is_array ( $points_x_lat ) )
+			if ( is_array( $points_x_lat ) )
 			foreach ( array_keys( $points_x_lat ) as $i ) {
-
 				$_lat = (float) $points_x_lat[$i];
 				$_lon = (float) $points_x_lon[$i];
 
-				if ( $_lat == 0 && $_lon == 0 ) {
-					$points_maps .= 'null,';
+				if ( 0 == $_lat && 0 == $_lon ) {
+					$points_maps       .= 'null,';
 					$points_graph_dist .= 'null,';
-					$points_graph_ele .= 'null,';
+					$points_graph_ele  .= 'null,';
 
 				} else {
 					$points_maps .= '[' . number_format( (float) $points_x_lat[$i], 7, '.', '' ) . ',' . number_format( (float) $points_x_lon[$i], 7, '.', '' ) . '],';
@@ -237,25 +189,25 @@ function handle_WP_GPX_Maps_folder_Shortcodes( $attr, $content = '' ) {
 					$_ele  = (float) $points->ele[$i];
 					$_dist = (float) $points->dist[$i];
 
-					if ( $uom == '1' ) {
-						/* miles and feet */
+					if ( '1' == $uom ) {
+						/* feet / miles */
 						$_dist *= 0.000621371192;
 						$_ele  *= 3.2808399;
 
-					} elseif ( $uom == '2' ) {
+					} elseif ( '2' == $uom ) {
 						/* meters / kilometers */
 						$_dist = (float) ( $_dist / 1000 );
 
-					} elseif ( $uom == '3' ) {
-						/* meters / kilometers / nautical miles */
+					} elseif ( '3' == $uom ) {
+						/* meters / nautical miles */
 						$_dist = (float) ( $_dist / 1000 / 1.852 );
 
-					} elseif ( $uom == '4' ) {
+					} elseif ( '4' == $uom ) {
 						/* meters / miles */
 						$_dist *= 0.000621371192;
 
-					} elseif ( $uom == '5' ) {
-						/* meters / kilometers / nautical miles and feet */
+					} elseif ( '5' == $uom ) {
+						/* feet / nautical miles */
 						$_dist = (float) ( $_dist / 1000 / 1.852 );
 						$_ele *= 3.2808399;
 					}
@@ -268,9 +220,10 @@ function handle_WP_GPX_Maps_folder_Shortcodes( $attr, $content = '' ) {
 			print_r( $points );
 		}
 	}
+
 }
 
-function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
+function wpgpxmaps_handle_shortcodes( $attr, $content = '' ) {
 
 	$error = '';
 	/* General */
@@ -283,7 +236,7 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 	$download       = wpgpxmaps_findValue( $attr, 'download', 'wpgpxmaps_download', '' );
 	$usegpsposition = wpgpxmaps_findValue( $attr, 'usegpsposition', 'wpgpxmaps_usegpsposition', false );
 	/* Print Summary Table */
-	$summary          = wpgpxmaps_findValue( $attr, 'summary', 'wpgpxmaps_summary', '' );
+	$summary          = wpgpxmaps_findValue( $attr, 'summary', 'wpgpxmaps_summary', false );
 	$p_tot_len        = wpgpxmaps_findValue( $attr, 'summarytotlen', 'wpgpxmaps_summary_tot_len', false );
 	$p_max_ele        = wpgpxmaps_findValue( $attr, 'summarymaxele', 'wpgpxmaps_summary_max_ele', false );
 	$p_min_ele        = wpgpxmaps_findValue( $attr, 'summaryminele', 'wpgpxmaps_summary_min_ele', false );
@@ -305,7 +258,7 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 	$currentIcon        = wpgpxmaps_findValue( $attr, 'currenticon', 'wpgpxmaps_map_current_icon', '' );
 	$waypointIcon       = wpgpxmaps_findValue( $attr, 'waypointicon', 'wpgpxmaps_map_waypoint_icon', '' );
 	/* Diagram - Elevation */
-	$showEle     = wpgpxmaps_findValue( $attr, 'showele', 'wpgpxmaps_show_elevation', 'true' );
+	$showEle     = wpgpxmaps_findValue( $attr, 'showele', 'wpgpxmaps_show_elevation', true );
 	$color_graph = wpgpxmaps_findValue( $attr, 'glinecolor', 'wpgpxmaps_graph_line_color', '#3366cc' );
 	$uom         = wpgpxmaps_findValue( $attr, 'uom', 'wpgpxmaps_unit_of_measure', '0' );
 	$chartFrom1  = wpgpxmaps_findValue( $attr, 'chartfrom1', 'wpgpxmaps_graph_offset_from1', '' );
@@ -323,8 +276,8 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 	$showAtemp         = wpgpxmaps_findValue( $attr, 'showatemp', 'wpgpxmaps_show_atemp', false );
 	$color_graph_atemp = wpgpxmaps_findValue( $attr, 'glinecoloratemp', 'wpgpxmaps_graph_line_color_atemp', '#ff77bd' );
 	/* Diagram - Cadence */
-	$showCad          = wpgpxmaps_findValue( $attr, 'showcad', 'wpgpxmaps_show_cadence', false );
-	$color_graph_cad  = wpgpxmaps_findValue( $attr, 'glinecolorcad', 'wpgpxmaps_graph_line_color_cad', '#beecff' );
+	$showCad         = wpgpxmaps_findValue( $attr, 'showcad', 'wpgpxmaps_show_cadence', false );
+	$color_graph_cad = wpgpxmaps_findValue( $attr, 'glinecolorcad', 'wpgpxmaps_graph_line_color_cad', '#beecff' );
 	/* Diagram - Grade */
 	$showGrade         = wpgpxmaps_findValue( $attr, 'showgrade', 'wpgpxmaps_show_grade', false );
 	$color_graph_grade = wpgpxmaps_findValue( $attr, 'glinecolorgrade', 'wpgpxmaps_graph_line_color_grade', '#beecff' );
@@ -334,11 +287,10 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 	$attachments = wpgpxmaps_findValue( $attr, 'attachments', 'wpgpxmaps_map_attachments', false );
 	$dtoffset    = wpgpxmaps_findValue( $attr, 'dtoffset', 'wpgpxmaps_dtoffset', 0 );
 	/* Advanced */
-	$pointsoffset       = wpgpxmaps_findValue( $attr, 'pointsoffset', 'wpgpxmaps_pointsoffset', 10 );
-	$donotreducegpx     = wpgpxmaps_findValue( $attr, 'donotreducegpx', 'wpgpxmaps_donotreducegpx', false );
-	$allow_users_upload = wpgpxmaps_findValue( $attr, 'wpgpxmaps_allow_users_upload', 'wpgpxmaps_allow_users_view', false );
+	$pointsoffset   = wpgpxmaps_findValue( $attr, 'pointsoffset', 'wpgpxmaps_pointsoffset', 10 );
+	$donotreducegpx = wpgpxmaps_findValue( $attr, 'donotreducegpx', 'wpgpxmaps_donotreducegpx', false );
 
-	$colors_map = "\"" . implode( "\",\"", ( explode( " ", $color_map ) ) ) . "\"";
+	$colors_map = "\"" . implode( "\",\"", ( explode( ' ', $color_map ) ) ) . "\"";
 
 	$gpxurl = $gpx;
 
@@ -361,7 +313,7 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 	$gpxcache .= DIRECTORY_SEPARATOR . $cacheFileName . '.tmp';
 
 	/* Try to load cache */
-	if ( file_exists( $gpxcache ) && ! ( $skipcache == true ) ) {
+	if ( file_exists( $gpxcache ) && ! ( true == $skipcache ) ) {
 
 		try {
 			$cache_str          = file_get_contents( $gpxcache );
@@ -417,16 +369,16 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 		}
 	}
 
-	$isGpxUrl = ( preg_match( '/^(http(s)?\:\/\/)/', trim( $gpx ) ) == 1);
+	$isGpxUrl = ( preg_match( '/^(http(s)?\:\/\/)/', trim( $gpx ) ) == 1 );
 
 	if ( ( ! isset( $points_maps ) || $points_maps == '' ) && $gpx != '' ) {
-	// if (true)	{
+	// if (true) {
 
 		$sitePath = wp_gpx_maps_sitePath();
 
 		$gpx = trim( $gpx );
 
-		if ( $isGpxUrl == true ) {
+		if ( true == $isGpxUrl ) {
 			$gpx = downloadRemoteFile( $gpx );
 		} else {
 			$gpx = str_replace( array( '/', '\\' ), DIRECTORY_SEPARATOR, $gpx );
@@ -465,28 +417,29 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 		$tot_len        = $points->totalLength;
 
 		if ( is_array( $points_x_lat ) )
-		foreach ( array_keys( $points_x_lat ) as $i ) {
+		foreach ( array_keys(
+		$points_x_lat ) as $i ) {
 			$_lat = (float) $points_x_lat[$i];
 			$_lon = (float) $points_x_lon[$i];
 
-			if ( $_lat == 0 && $_lon == 0 ) {
+			if ( 0 == $_lat && 0 == $_lon ) {
 				$points_maps       .= 'null,';
 				$points_graph_dist .= 'null,';
 				$points_graph_ele  .= 'null,';
 
-				if ( $showSpeed == true )
+				if ( true == $showSpeed )
 					$points_graph_speed .= 'null,';
 
-				if ( $showHr == true )
+				if ( true == $showHr )
 					$points_graph_hr .= 'null,';
 
-				if ( $showAtemp == true )
+				if ( true == $showAtemp )
 					$points_graph_atemp .= 'null,';
 
-				if ( $showCad == true )
+				if ( true == $showCad )
 					$points_graph_cad .= 'null,';
 
-				if ( $showGrade == true )
+				if ( true == $showGrade )
 					$points_graph_grade .= 'null,';
 			} else {
 				$points_maps .= '[' . number_format( (float) $points_x_lat[$i], 7, '.', '' ) . ',' . number_format( (float) $points_x_lon[$i], 7, '.', '' ) . '],';
@@ -494,25 +447,25 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 				$_ele  = (float) $points->ele[$i];
 				$_dist = (float) $points->dist[$i];
 
-				if ( $uom == '1') {
-					/* miles and feet */
+				if ( '1' == $uom ) {
+					/* feet / miles */
 					$_dist *= 0.000621371192;
-					$_ele *= 3.2808399;
+					$_ele  *= 3.2808399;
 
-				} elseif ( $uom == '2') {
+				} elseif ( '2' == $uom ) {
 					/* meters / kilometers */
 					$_dist = (float) ( $_dist / 1000 );
 
-				} elseif ( $uom == '3') {
-					/* meters / kilometers / nautical miles */
+				} elseif ( '3' == $uom ) {
+					/* meters / nautical miles */
 					$_dist = (float) ( $_dist / 1000 / 1.852 );
 
-				} elseif ( $uom == '4' ) {
+				} elseif ( '4' == $uom ) {
 					/* meters / miles */
 					$_dist *= 0.000621371192;
 
-				} elseif ( $uom == '5' ) {
-					/* meters / kilometers / nautical miles and feet */
+				} elseif ( '5' == $uom ) {
+					/* feet / nautical miles */
 					$_dist = (float) ( $_dist / 1000 / 1.852 );
 					$_ele *= 3.2808399;
 				}
@@ -520,38 +473,38 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 				$points_graph_dist .= number_format( $_dist, 2, '.', '' ) . ',';
 				$points_graph_ele  .= number_format( $_ele, 2, '.', '' ) . ',';
 
-				if ( $showSpeed == true ) {
+				if ( true == $showSpeed ) {
 					$_speed              = (float) $points->speed[$i];
 					$points_graph_speed .= convertSpeed( $_speed, $uomspeed ) . ',';
 				}
 
-				if ( $showHr == true ) {
-					$points_graph_hr .= number_format( $points->hr[$i], 2, '.', '' ).',';
+				if ( true == $showHr ) {
+					$points_graph_hr .= number_format( $points->hr[$i], 2, '.', '' ) . ',';
 				}
 
-				if ( $showAtemp == true ) {
-					$points_graph_atemp .= number_format( $points->atemp[$i], 1, '.', '' ).',';
+				if ( true == $showAtemp ) {
+					$points_graph_atemp .= number_format( $points->atemp[$i], 1, '.', '' ) . ',';
 				}
 
-				if ( $showCad == true ) {
-					$points_graph_cad .= number_format( $points->cad[$i], 2, '.', '' ).',';
+				if ( true == $showCad ) {
+					$points_graph_cad .= number_format( $points->cad[$i], 2, '.', '' ) . ',';
 				}
 
-				if ( $showGrade == true ) {
-					$points_graph_grade .= number_format( $points->grade[$i], 2, '.', '' ).',';
+				if ( true == $showGrade ) {
+					$points_graph_grade .= number_format( $points->grade[$i], 2, '.', '' ) . ',';
 				}
 			}
 		}
 
-		if ( $uom == '1' ) {
-			/* miles and feet */
+		if ( '1' == $uom ) {
+			/* feet / miles */
 			$tot_len        = round( $tot_len * 0.000621371192, 2 ) . ' mi';
 			$max_ele        = round( $max_ele * 3.2808399, 0 ) . ' ft';
 			$min_ele        = round( $min_ele * 3.2808399, 0 ) . ' ft';
 			$total_ele_up   = round( $total_ele_up * 3.2808399, 0 ) . ' ft';
 			$total_ele_down = round( $total_ele_down * 3.2808399, 0 ) . ' ft';
 
-		} elseif ( $uom == '2' ) {
+		} elseif ( '2' == $uom ) {
 			/* meters / kilometers */
 			$tot_len        = round( $tot_len / 1000, 2 ) . ' km';
 			$max_ele        = round( $max_ele, 0 ) . ' m';
@@ -559,25 +512,25 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 			$total_ele_up   = round( $total_ele_up, 0 ) . ' m';
 			$total_ele_down = round( $total_ele_down, 0 ) . ' m';
 
-		} elseif ( $uom == '3' ) {
-			/* meters / kilometers / nautical miles */
-			$tot_len        = round( $tot_len / 1000/1.852, 2 ) . ' NM';
+		} elseif ( '3' == $uom ) {
+			/* meters / nautical miles */
+			$tot_len        = round( $tot_len / 1000 / 1.852, 2 ) . ' NM';
 			$max_ele        = round( $max_ele, 0 ) . ' m';
 			$min_ele        = round( $min_ele, 0 ) . ' m';
 			$total_ele_up   = round( $total_ele_up, 0 ) . ' m';
 			$total_ele_down = round( $total_ele_down, 0 ) . ' m';
 
-		} elseif ( $uom == '4' ) {
-			/* meters / kilometers / nautical miles */
+		} elseif ( '4' == $uom ) {
+			/* meters / miles */
 			$tot_len        = round( $tot_len * 0.000621371192, 2 ) . ' mi';
 			$max_ele        = round( $max_ele, 0 ) . ' m';
 			$min_ele        = round( $min_ele, 0 ) . ' m';
 			$total_ele_up   = round( $total_ele_up, 0 ) . ' m';
 			$total_ele_down = round( $total_ele_down, 0 ) . ' m';
 
-		} elseif ( $uom == '5' ) {
-			/* meters / kilometers / nautical miles and feet */
-			$tot_len        = round( $tot_len / 1000/1.852, 2 ) . ' NM';
+		} elseif ( '5' == $uom ) {
+			/* feet / nautical miles */
+			$tot_len        = round( $tot_len / 1000 / 1.852, 2 ) . ' NM';
 			$max_ele        = round( $max_ele * 3.2808399, 0 ) . ' ft';
 			$min_ele        = round( $min_ele * 3.2808399, 0 ) . ' ft';
 			$total_ele_up   = round( $total_ele_up * 3.2808399, 0 ) . ' ft';
@@ -595,15 +548,15 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 		$avg_speed = convertSpeed( $avg_speed, $uomspeed, true );
 		$waypoints = '[]';
 
-		if ( $showW == true ) {
+		if ( true == $showW ) {
 			$wpoints   = wpgpxmaps_getWayPoints( $gpx );
 			$waypoints = wp_json_encode( $wpoints );
 		}
-		if ( $showEle == 'false' ) {
-			$points_graph_ele = "";
+		if ( false == $showEle ) {
+			$points_graph_ele = '';
 		}
 
-		$p = "/(,|,null,)$/";
+		$p = '/(,|,null,)$/';
 
 		$points_maps = preg_replace( $p, '', $points_maps );
 
@@ -643,25 +596,25 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 	$ngimgs_data = '';
 	if ( $ngGalleries != '' || $ngImages != '' ) {
 		$ngimgs      = getNGGalleryImages( $ngGalleries, $ngImages, $points_x_time, $points_x_lat, $points_x_lon, $dtoffset, $error );
-		$ngimgs_data ='';
+		$ngimgs_data = '';
 
 		foreach ( $ngimgs as $img ) {
 			$data         = $img['data'];
-			$data         = str_replace( "\n", "", $data );
+			$data         = str_replace( '\n', '', $data );
 			$ngimgs_data .= '<span lat="' . $img['lat'] . '" lon="' . $img['lon'] . '">' . $data . '</span>';
 		}
 	}
 
-	if ( $attachments == true ) {
+	if ( true == $attachments ) {
 		$attimgs = wpgpxmaps_getAttachedImages( $points_x_time, $points_x_lat, $points_x_lon, $dtoffset, $error );
 		foreach ( $attimgs as $img ) {
 			$data         = $img['data'];
-			$data         = str_replace( "\n", "", $data );
+			$data         = str_replace( '\n', '', $data );
 			$ngimgs_data .= '<span lat="' . $img['lat'] . '" lon="' . $img['lon'] . '">' . $data . '</span>';
 		}
 	}
 
-	if ( ! ( $skipcache == true ) ) {
+	if ( ! ( true == $skipcache ) ) {
 
 		@file_put_contents( $gpxcache, serialize( array(
 			'points_maps'        => $points_maps,
@@ -693,7 +646,7 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 		@chmod( $gpxcache, 0755 );
 	}
 
-	$hideGraph = ( $gh == '0' || $gh == '0px' );
+	$hideGraph = ( '0' == $gh || '0px' == $gh );
 
 	global $post;
 	$r = $post->ID . '_' . rand( 1,5000000 );
@@ -713,55 +666,56 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 
 			jQuery(document).ready(function() {
 
-				jQuery("#wpgpxmaps_' . $r . '").wpgpxmaps({
-					targetId    : "' . $r . '",
-					mapType     : "' . $mt . '",
-					mapData     : [' . $points_maps . '],
-					graphDist   : [' . ( $hideGraph ? '' : $points_graph_dist ) . '],
-					graphEle    : [' . ( $hideGraph ? '' : $points_graph_ele ) . '],
-					graphSpeed  : [' . ( $hideGraph ? '' : $points_graph_speed ) . '],
-					graphHr     : [' . ( $hideGraph ? '' : $points_graph_hr ) . '],
-					graphAtemp  : [' . ( $hideGraph ? '' : $points_graph_atemp ) . '],
-					graphCad    : [' . ( $hideGraph ? '' : $points_graph_cad ) . '],
-					graphGrade  : [' . ( $hideGraph ? '' : $points_graph_grade ) . '],
-					waypoints   : ' . $waypoints . ',
-					unit        : "' . $uom . '",
-					unitspeed   : "' . $uomspeed . '",
-					color1      : [' . $colors_map . '],
-					color2      : "' . $color_graph . '",
-					color3      : "' . $color_graph_speed . '",
-					color4      : "' . $color_graph_hr . '",
-					color5      : "' . $color_graph_cad . '",
-					color6      : "' . $color_graph_grade . '",
-					color7      : "' . $color_graph_atemp . '",
-					chartFrom1  : "' . $chartFrom1 . '",
-					chartTo1    : "' . $chartTo1 . '",
-					chartFrom2  : "' . $chartFrom2 . '",
-					chartTo2    : "' . $chartTo2 . '",
-					startIcon   : "' . $startIcon . '",
-					endIcon     : "' . $endIcon . '",
-					currentIcon : "' . $currentIcon . '",
-					waypointIcon : "' . $waypointIcon . '",
+				jQuery( "#wpgpxmaps_' . $r . '" ).wpgpxmaps( {
+					targetId           : "' . $r . '",
+					mapType            : "' . $mt . '",
+					mapData            : [' . $points_maps . '],
+					graphDist          : [' . ( $hideGraph ? '' : $points_graph_dist ) . '],
+					graphEle           : [' . ( $hideGraph ? '' : $points_graph_ele ) . '],
+					graphSpeed         : [' . ( $hideGraph ? '' : $points_graph_speed ) . '],
+					graphHr            : [' . ( $hideGraph ? '' : $points_graph_hr ) . '],
+					graphAtemp         : [' . ( $hideGraph ? '' : $points_graph_atemp ) . '],
+					graphCad           : [' . ( $hideGraph ? '' : $points_graph_cad ) . '],
+					graphGrade         : [' . ( $hideGraph ? '' : $points_graph_grade ) . '],
+					waypoints          : ' . $waypoints . ',
+					unit               : "' . $uom . '",
+					unitspeed          : "' . $uomspeed . '",
+					color1             : [' . $colors_map . '],
+					color2             : "' . $color_graph . '",
+					color3             : "' . $color_graph_speed . '",
+					color4             : "' . $color_graph_hr . '",
+					color5             : "' . $color_graph_cad . '",
+					color6             : "' . $color_graph_grade . '",
+					color7             : "' . $color_graph_atemp . '",
+					chartFrom1         : "' . $chartFrom1 . '",
+					chartTo1           : "' . $chartTo1 . '",
+					chartFrom2         : "' . $chartFrom2 . '",
+					chartTo2           : "' . $chartTo2 . '",
+					startIcon          : "' . $startIcon . '",
+					endIcon            : "' . $endIcon . '",
+					currentIcon        : "' . $currentIcon . '",
+					waypointIcon       : "' . $waypointIcon . '",
 					currentpositioncon : "' . $currentpositioncon . '",
-					usegpsposition : "' . $usegpsposition . '",
-					zoomOnScrollWheel : "' . $zoomOnScrollWheel . '",
-					ngGalleries : [' . $ngGalleries . '],
-					ngImages : [' . $ngImages . '],
-					pluginUrl : "' . plugins_url() . '",
-					TFApiKey : "' . get_option( 'wpgpxmaps_openstreetmap_apikey' ) . '",
-					langs : { altitude              : "' . __( 'Altitude', 'wp-gpx-maps' ) . '",
-							  currentPosition       : "' . __( 'Current position', 'wp-gpx-maps' ) . '",
-							  speed                 : "' . __( 'Speed', 'wp-gpx-maps' ) . '",
-							  grade                 : "' . __( 'Grade', 'wp-gpx-maps' ) . '",
-							  heartRate             : "' . __( 'Heart rate', 'wp-gpx-maps' ) . '",
-							  atemp             	: "' . __( 'Temperature', 'wp-gpx-maps' ) . '",
-							  cadence               : "' . __( 'Cadence', 'wp-gpx-maps' ) . '",
-							  goFullScreen          : "' . __( 'Go full screen', 'wp-gpx-maps' ) . '",
-							  exitFullFcreen        : "' . __( 'Exit full screen', 'wp-gpx-maps' ) . '",
-							  hideImages            : "' . __( 'Hide images', 'wp-gpx-maps' ) . '",
-							  showImages            : "' . __( 'Show images', 'wp-gpx-maps' ) . '",
-							  backToCenter		    : "' . __( 'Back to center', 'wp-gpx-maps' ) . '"
-							}
+					usegpsposition     : "' . $usegpsposition . '",
+					zoomOnScrollWheel  : "' . $zoomOnScrollWheel . '",
+					ngGalleries        : [' . $ngGalleries . '],
+					ngImages           : [' . $ngImages . '],
+					pluginUrl          : "' . plugins_url() . '",
+					TFApiKey           : "' . get_option( 'wpgpxmaps_openstreetmap_apikey' ) . '",
+					langs              : {
+						altitude        : "' . __( 'Altitude', 'wp-gpx-maps' ) . '",
+						currentPosition : "' . __( 'Current position', 'wp-gpx-maps' ) . '",
+						speed           : "' . __( 'Speed', 'wp-gpx-maps' ) . '",
+						grade           : "' . __( 'Grade', 'wp-gpx-maps' ) . '",
+						heartRate       : "' . __( 'Heart rate', 'wp-gpx-maps' ) . '",
+						atemp           : "' . __( 'Temperature', 'wp-gpx-maps' ) . '",
+						cadence         : "' . __( 'Cadence', 'wp-gpx-maps' ) . '",
+						goFullScreen    : "' . __( 'Go full screen', 'wp-gpx-maps' ) . '",
+						exitFullFcreen  : "' . __( 'Exit full screen', 'wp-gpx-maps' ) . '",
+						hideImages      : "' . __( 'Hide images', 'wp-gpx-maps' ) . '",
+						showImages      : "' . __( 'Show images', 'wp-gpx-maps' ) . '",
+						backToCenter	: "' . __( 'Back to center', 'wp-gpx-maps' ) . '"
+					}
 				});
 
 			});
@@ -769,163 +723,176 @@ function handle_WP_GPX_Maps_Shortcodes( $attr, $content = '' ) {
 		</script>';
 
 	/* Print summary */
-	if ( $summary == 'true' && ( $points_graph_speed != '' || $points_graph_ele != '' || $points_graph_dist != '') ) {
+	if ( true == $summary && ( $points_graph_speed != '' || $points_graph_ele != '' || $points_graph_dist != '' ) ) {
 
 		$output .= "<div id='wpgpxmaps_summary_" . $r . "' class='wpgpxmaps_summary'>";
-		if ( $points_graph_dist != '' && $p_tot_len == 'true' ) {
-			$output .= "<span class='totlen'><span class='summarylabel'>" . __( 'Total distance', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $tot_len</span></span><br />";
+		if ( $points_graph_dist != '' && true == $p_tot_len ) {
+			$output .= "<span class='totlen'><span class='summarylabel'>" . __( 'Total distance:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $tot_len</span></span><br />";
 		}
 		if ( $points_graph_ele != ' ' ) {
-			if ( $p_max_ele == 'true' )
-				$output .= "<span class='maxele'><span class='summarylabel'>" . __( 'Max elevation', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $max_ele</span></span><br />";
-			if ( $p_min_ele == 'true' )
-				$output .= "<span class='minele'><span class='summarylabel'>" . __( 'Min elevation', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $min_ele</span></span><br />";
-			if ( $p_total_ele_up == 'true' )
-				$output .= "<span class='totaleleup'><span class='summarylabel'>" . __( 'Total climbing', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $total_ele_up</span></span><br />";
-			if ( $p_total_ele_down == 'true' )
-				$output .= "<span class='totaleledown'><span class='summarylabel'>" . __( 'Total descent', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $total_ele_down</span></span><br />";
+			if ( true == $p_max_ele )
+				$output .= "<span class='maxele'><span class='summarylabel'>" . __( 'Max elevation:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $max_ele</span></span><br />";
+			if ( true == $p_min_ele )
+				$output .= "<span class='minele'><span class='summarylabel'>" . __( 'Min elevation:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $min_ele</span></span><br />";
+			if ( true == $p_total_ele_up )
+				$output .= "<span class='totaleleup'><span class='summarylabel'>" . __( 'Total climbing:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $total_ele_up</span></span><br />";
+			if ( true == $p_total_ele_down )
+				$output .= "<span class='totaleledown'><span class='summarylabel'>" . __( 'Total descent:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $total_ele_down</span></span><br />";
 		}
-		if ( $points_graph_speed != '' && $p_avg_speed == 'true' ) {
-			$output .= "<span class='avgspeed'><span class='summarylabel'>" . __( 'Average speed', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $avg_speed</span></span><br />";
+		if ( $points_graph_speed != '' && true == $p_avg_speed ) {
+			$output .= "<span class='avgspeed'><span class='summarylabel'>" . __( 'Average speed:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $avg_speed</span></span><br />";
 		}
-		if ( $points_graph_cad != '' && $p_avg_cad == 'true' ) {
-			$output .= "<span class='avgcad'><span class='summarylabel'>" . __( 'Average cadence', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $avg_cad</span></span><br />";
+		if ( $points_graph_cad != '' && true == $p_avg_cad ) {
+			$output .= "<span class='avgcad'><span class='summarylabel'>" . __( 'Average cadence:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $avg_cad</span></span><br />";
 		}
-		if ( $points_graph_hr != '' && $p_avg_hr == 'true' ) {
-			$output .= "<span class='avghr'><span class='summarylabel'>" . __( 'Average heart rate', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $avg_hr</span></span><br />";
+		if ( $points_graph_hr != '' && true == $p_avg_hr ) {
+			$output .= "<span class='avghr'><span class='summarylabel'>" . __( 'Average heart rate:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $avg_hr</span></span><br />";
 		}
-		if ( $points_graph_atemp != '' && $p_avg_temp == 'true' ) {
-			$output .= "<span class='avgtemp'><span class='summarylabel'>" . __( 'Average temperature', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $avg_temp</span></span><br />";
+		if ( $points_graph_atemp != '' && true == $p_avg_temp ) {
+			$output .= "<span class='avgtemp'><span class='summarylabel'>" . __( 'Average temperature:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $avg_temp</span></span><br />";
 		}
-		if ( $p_total_time == 'true' && $max_time > 0 ) {
-			$time_diff = date( "H:i:s", ( $max_time - $min_time ) );
-			$output .= "<span class='totaltime'><span class='summarylabel'>" . __( 'Total time', 'wp-gpx-maps' ) . ":</span><span class='summaryvalue'> $time_diff</span></span><br />";
+		if ( true == $p_total_time && $max_time > 0 ) {
+			$time_diff = date( 'H:i:s', ( $max_time - $min_time ) );
+			$output   .= "<span class='totaltime'><span class='summarylabel'>" . __( 'Total time:', 'wp-gpx-maps' ) . "</span><span class='summaryvalue'> $time_diff</span></span><br />";
 		}
-		$output .= "</div>";
+		$output .= '</div>';
 	}
 
 	/* Print download link */
-	if ( $download == 'true' && $gpxurl != '' ) {
-		if ( $isGpxUrl == true ) {
+	if ( true == $download && $gpxurl != '' ) {
+		if ( true == $isGpxUrl ) {
 
 		} else {
 
 			$dummy  = ( defined( 'WP_SITEURL' ) ) ? WP_SITEURL : get_bloginfo( 'url' );
 			$gpxurl = $dummy . $gpxurl;
 		}
-		$output .= "<a href='$gpxurl' target='_new' download>" . __( 'Download', 'wp-gpx-maps' ) . "</a>";
+		$downloadname = basename($gpxurl);
+		$output .= "Download file: <a href='$gpxurl' target='_new' download>" . __( $downloadname, 'wp-gpx-maps' ) . '</a>';
 	}
 
 	return $output;
 }
 
 function convertSeconds( $s ) {
-	if ( $s == 0 )
+
+	if ( 0 == $s )
 	return 0;
 	$s      = 1.0 / $s;
 	$_sSecT = $s * 60; // sec/km
-	$_sMin  = floor ( $_sSecT / 60 );
+	$_sMin  = floor( $_sSecT / 60 );
 	$_sSec  = $_sSecT - $_sMin * 60;
 	return $_sMin + $_sSec / 100;
 }
 
 function convertSpeed( $speed, $uomspeed, $addUom = false ) {
+
 	$uom = '';
-	if ( $uomspeed == '6' )	{
+
+	if ( '6' == $uomspeed ) {
 		/* min/100 meters */
 		$speed = 1 / $speed * 100 / 60;
 		$uom   = ' min/100m';
 
-	} elseif ( $uomspeed == '5' ) {
+	} elseif ( '5' == $uomspeed ) {
 		/* knots */
 		$speed *= 1.94384449;
 		$uom    = ' knots';
 
-	} elseif ( $uomspeed == '4' ) {
-		/* min/mi */
+	} elseif ( '4' == $uomspeed ) {
+		/* min/miles*/
 		$speed = convertSeconds( $speed * 0.037282272 );
 		$uom   = ' min/mi';
 
-	} elseif ( $uomspeed == '3' ) {
+	} elseif ( '3' == $uomspeed ) {
 		/* min/km */
 		$speed = convertSeconds( $speed * 0.06 );
 		$uom   = ' min/km';
 
-	} elseif ( $uomspeed == '2' ) {
+	} elseif ( '2' == $uomspeed ) {
 		/* miles/h */
 		$speed *= 2.2369362920544025;
 		$uom    = ' mi/h';
 
-	} elseif ( $uomspeed == '1' ) {
+	} elseif ( '1' == $uomspeed ) {
 		/* km/h */
 		$speed *= 3.6;
 		$uom    = ' km/h';
+
 	} else {
 		/* dafault m/s */
 		$uom = ' m/s';
 	}
 
-	if ( $addUom == true ) {
+	if ( true == $addUom ) {
 		return number_format( $speed, 2, '.', '' ) . $uom;
 	} else {
 		return number_format( $speed, 2, '.', '' );
 	}
+
 }
 
 function downloadRemoteFile( $remoteFile ) {
+
 	try {
 		$newfname = tempnam( '/tmp', 'gpx' );
 
-		if ( function_exists ( 'file_put_contents' ) ) {
+		if ( function_exists( 'file_put_contents' ) ) {
 			file_put_contents( $newfname, fopen( $remoteFile, 'r' ) );
 			return $newfname;
 		}
-
-		$file = fopen ( $remoteFile, 'rb' );
+		$file = fopen( $remoteFile, 'rb' );
 		if ( $file ) {
-			$newf = fopen ( $newfname, 'wb' );
-
+			$newf = fopen( $newfname, 'wb' );
 			if ( $newf )
 			while ( ! feof( $file ) ) {
 				fwrite( $newf, fread( $file, 1024 * 8 ), 1024 * 8 );
 			}
 		}
-
 		if ( $file ) {
 			fclose( $file );
 		}
-
 		if ( $newf ) {
 			fclose( $newf );
 		}
-
 		return $newfname;
-
 	} catch ( Exception $e ) {
-
 		print_r( $e );
-
 		return '';
 	}
+
 }
 
 function unescape( $value ) {
 
 	$value = str_replace( "'", "\'", $value );
-	$value = str_replace( array( "\n", "\r" ), "", $value );
+	$value = str_replace( array( '\n', '\r' ), '', $value );
 	return $value;
+
 }
 
-function WP_GPX_Maps_install() {
+function wpgpxmaps_install_option() {
 
 	/* General */
 	add_option( 'wpgpxmaps_width', '100%', '', 'yes' );
 	add_option( 'wpgpxmaps_height', '450px', '', 'yes' );
 	add_option( 'wpgpxmaps_graph_height', '200px', '', 'yes' );
+	add_option( 'wpgpxmaps_distance_type', '0', '', 'yes' );
 	add_option( 'wpgpxmaps_skipcache', '', '', 'yes' );
 	add_option( 'wpgpxmaps_download', '', '', 'yes' );
+	add_option( 'wpgpxmaps_usegpsposition', '', '', 'yes' );
 	/* Print Summary Table */
 	add_option( 'wpgpxmaps_summary', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_tot_len', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_max_ele', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_min_ele', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_total_ele_up', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_total_ele_down', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_avg_speed', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_avg_cad', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_avg_hr', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_avg_temp', '', '', 'yes' );
+	add_option( 'wpgpxmaps_summary_total_time', '', '', 'yes' );
 	/* Map */
 	add_option( 'wpgpxmaps_map_type', 'HYBRID', '', 'yes' );
 	add_option( 'wpgpxmaps_map_line_color', '#3366cc', '', 'yes' );
@@ -933,9 +900,11 @@ function WP_GPX_Maps_install() {
 	add_option( 'wpgpxmaps_show_waypoint', '', '', 'yes' );
 	add_option( 'wpgpxmaps_map_start_icon', '', '', 'yes' );
 	add_option( 'wpgpxmaps_map_end_icon', '', '', 'yes' );
+	add_option( 'wpgpxmaps_currentpositioncon', '', '', 'yes' );
 	add_option( 'wpgpxmaps_map_current_icon', '', '', 'yes' );
 	add_option( 'wpgpxmaps_map_waypoint_icon', '', '', 'yes' );
 	/* Diagram - Elevation */
+	add_option( 'wpgpxmaps_show_elevation', 'true', '', 'yes' );
 	add_option( 'wpgpxmaps_graph_line_color', '#3366cc', '', 'yes' );
 	add_option( 'wpgpxmaps_unit_of_measure', '0', '', 'yes' );
 	add_option( 'wpgpxmaps_graph_offset_from1', '', '', 'yes' );
@@ -956,24 +925,41 @@ function WP_GPX_Maps_install() {
 	add_option( 'wpgpxmaps_show_cadence', '', '', 'yes' );
 	add_option( 'wpgpxmaps_graph_line_color_cad', '#beecff', '', 'yes' );
 	/* Diagram - Grade */
-
+	add_option( 'wpgpxmaps_show_grade', '', '', 'yes' );
+	add_option( 'wpgpxmaps_graph_line_color_grade', '#beecff', '', 'yes' );
 	/* Pictures */
 	add_option( 'wpgpxmaps_map_nggallery', '', '', 'yes' );
 	/* Advanced */
 	add_option( 'wpgpxmaps_pointsoffset', '10', '', 'yes' );
 	add_option( 'wpgpxmaps_donotreducegpx', 'true', '', 'yes' );
+	/* Administration */
+	add_option( 'wpgpxmaps_allow_users_upload', '', '', 'yes' );
+	add_option( 'wpgpxmaps_show_notice', '', '', 'yes' );
+
 }
 
-function WP_GPX_Maps_remove() {
+function wpgpxmaps_remove_option() {
 
 	/* General */
 	delete_option( 'wpgpxmaps_width' );
 	delete_option( 'wpgpxmaps_graph_height' );
 	delete_option( 'wpgpxmaps_height' );
+	delete_option( 'wpgpxmaps_distance_type' );
 	delete_option( 'wpgpxmaps_skipcache' );
 	delete_option( 'wpgpxmaps_download' );
+	delete_option( 'wpgpxmaps_usegpsposition' );
 	/* Print Summary Table */
 	delete_option( 'wpgpxmaps_summary' );
+	delete_option( 'wpgpxmaps_summary_tot_len' );
+	delete_option( 'wpgpxmaps_summary_max_ele' );
+	delete_option( 'wpgpxmaps_summary_min_ele' );
+	delete_option( 'wpgpxmaps_summary_total_ele_up' );
+	delete_option( 'wpgpxmaps_summary_total_ele_down' );
+	delete_option( 'wpgpxmaps_summary_avg_speed' );
+	delete_option( 'wpgpxmaps_summary_avg_cad' );
+	delete_option( 'wpgpxmaps_summary_avg_hr' );
+	delete_option( 'wpgpxmaps_summary_avg_temp' );
+	delete_option( 'wpgpxmaps_summary_total_time' );
 	/* Map */
 	delete_option( 'wpgpxmaps_map_type' );
 	delete_option( 'wpgpxmaps_map_line_color' );
@@ -981,9 +967,11 @@ function WP_GPX_Maps_remove() {
 	delete_option( 'wpgpxmaps_show_waypoint' );
 	delete_option( 'wpgpxmaps_map_start_icon' );
 	delete_option( 'wpgpxmaps_map_end_icon' );
+	delete_option( 'wpgpxmaps_currentpositioncon' );
 	delete_option( 'wpgpxmaps_map_current_icon' );
 	delete_option( 'wpgpxmaps_map_waypoint_icon' );
 	/* Diagram - Elevation */
+	delete_option( 'wpgpxmaps_show_elevation' );
 	delete_option( 'wpgpxmaps_graph_line_color' );
 	delete_option( 'wpgpxmaps_unit_of_measure' );
 	delete_option( 'wpgpxmaps_graph_offset_from1' );
@@ -1004,12 +992,18 @@ function WP_GPX_Maps_remove() {
 	delete_option( 'wpgpxmaps_show_cadence' );
 	delete_option( 'wpgpxmaps_graph_line_color_cad' );
 	/* Diagram - Grade */
-
+	delete_option( 'wpgpxmaps_show_grade' );
+	delete_option( 'wpgpxmaps_graph_line_color_grade' );
 	/* Pictures */
 	delete_option( 'wpgpxmaps_map_nggallery' );
 	/* Advanced */
 	delete_option( 'wpgpxmaps_pointsoffset' );
 	delete_option( 'wpgpxmaps_donotreducegpx' );
-}
+	/* Administration */
+	delete_option( 'wpgpxmaps_allow_users_upload' );
+	delete_option( 'wpgpxmaps_show_notice' );
 
-?>
+	/* Deleted settings */
+	delete_option( 'wpgpxmaps_allow_users_view' );
+
+}
