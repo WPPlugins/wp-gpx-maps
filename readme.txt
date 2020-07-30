@@ -6,7 +6,7 @@ Tags: maps, gpx, gps, graph, chart, leaflet, track, garmin, image, nextgen-galle
 Requires at least: 4.6.0
 Tested up to: 5.2.2
 Requires PHP: 5.6.20
-Stable tag: 1.7.01
+Stable tag: 1.7.02
 
 Draws a GPX track with altitude graph. You can also display your nextgen gallery images in the map.
 
@@ -195,6 +195,9 @@ Yes!
 
 == Changelog ==
 
+
+= 1.7.02 =
+* fix admin error
 = 1.7.01 =
 * General: Removed Maptoolkit (code OSM6) map provider. Requested by H.F. (Maptoolkit Managing director)
 * General: Added new map type "Thunderforest - Outddors" (OSM3)
