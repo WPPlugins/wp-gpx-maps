@@ -32,13 +32,17 @@ function getNGGalleryImages( $ngGalleries, $ngImages, $dt, $lat, $lon, $dtoffset
 		foreach ( $imgids as $i ) {
 			array_push( $pictures, nggdb::find_image( $i ) );
 		}
+
 		foreach ( $pictures as $p ) {
+			
+			if (!is_object($p))
+				continue;				
 			
 			try {
 		
 				$item         = array();
 				$item['data'] = $p->thumbHTML;
-				if ( is_callable( 'exif_read_data' ) && is_object($p) ) {
+				if ( is_callable( 'exif_read_data' ) ) {
 					
 					$imagePath = $p->__get("imagePath");
 					
@@ -95,7 +99,7 @@ function getNGGalleryImages( $ngGalleries, $ngImages, $dt, $lat, $lon, $dtoffset
 			$params['display_type']    = NEXTGEN_GALLERY_BASIC_THUMBNAILS;
 			$params['images_per_page'] = 999;
 			/* Salso add js references to get the gallery working */
-			$dummy = $renderer->display_images( $params, $inner_content );
+			$dummy = $renderer->display_images( $params );
 
 			/* START FIX NEXT GEN GALLERY PRO */
 
