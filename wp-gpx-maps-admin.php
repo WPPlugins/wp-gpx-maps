@@ -133,6 +133,9 @@ function wpgpxmaps_show_update_notice() {
  * Dismiss the update notice
  */
 function wpgpxmaps_dismiss_notice() {
+	
+	if ( !current_user_can( 'manage_options' ) ) 
+		return null;
 
 	$result = update_site_option( 'wpgpxmaps_show_notice', 0 );
 	return $result;
@@ -175,11 +178,12 @@ function wpgpxmaps_html_page() {
 	$relativeGpxPath      = str_replace( '\\', '/', $relativeGpxPath );
 	$relativeGpxCachePath = relativeGpxCacheFolderPath();
 	$relativeGpxCachePath = str_replace( '\\', '/', $relativeGpxCachePath );
-	$tab                  = $_GET['tab'];
-
-	if ( $tab == '' )
-
+	if (array_key_exists('tab', $_GET)){
+		$tab = $_GET['tab'];
+	}else{
 		$tab = 'tracks';
+	}
+
 	?>
 
 <div class="wrap">
