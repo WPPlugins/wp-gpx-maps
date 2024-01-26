@@ -28,6 +28,46 @@ if ( current_user_can( 'manage_options' ) ) {
 
 }
 
+/**
+ * Override the default upload path.
+ * 
+ * @param   array   $dir
+ * @return  array
+ */
+function wpgpxmaps_181088_upload_dir( $dir ) {
+
+    return array(
+        'path'   => $dir['basedir'] . '/gpx',
+        'url'    => $dir['baseurl'] . '/gpx',
+        'subdir' => '/gpx',
+    ) + $dir;
+}
+
+
+function wpgpxmaps_move_uploaded_file($uploadedfile)
+{
+	
+	// Register our path override.
+	add_filter( 'upload_dir', 'wpgpxmaps_181088_upload_dir' );
+
+	$upload_overrides = array( 'test_form' => false, 'test_type' => false );
+
+	// Do our thing. WordPress will move the file to 'uploads/gpx'.
+	$result = wp_handle_upload( $uploadedfile , $upload_overrides);
+
+	// Set everything back to normal.
+	remove_filter( 'upload_dir', 'wpgpxmaps_181088_upload_dir' );
+	
+	if ( $result && isset( $result['error'] ))
+	{
+		echo "<div class='notice notice-error'><p>". esc_html( $result['error'] )."</p></div>";
+	}
+	
+	return ( $result && !isset( $result['error'] ));
+	
+}
+
+
 /* The First Div (for body) starts in wp-gpx-admin.php */
 
 if ( isset( $_POST['clearcache'] ) ) {
@@ -54,14 +94,23 @@ if ( is_writable( $realGpxPath ) ) {
 		<?php
 		if ( isset( $_FILES['uploadedfile'] ) ) {
 
-			$total = count( $_FILES['uploadedfile']['name'] );
+			$files = $_FILES['uploadedfile'];
+
+			$total = count( $files['name'] );
 			for ( $i = 0; $i < $total; $i++ ) {
 
-				$uploadingFileName = basename( $_FILES['uploadedfile']['name'][$i] );
-				$target_path       = $realGpxPath . '/' . $uploadingFileName;
-				if ( preg_match( $gpxRegEx, $target_path ) ) {
+				$file = array(
+				  'name'     => $files['name'][$i],
+				  'type'     => $files['type'][$i],
+				  'tmp_name' => $files['tmp_name'][$i],
+				  'error'    => $files['error'][$i],
+				  'size'     => $files['size'][$i]
+				);
+					
+				$uploadingFileName = basename( $file['name'] );
+				if ( preg_match( $gpxRegEx, $uploadingFileName ) ) {
 
-					if ( move_uploaded_file( $_FILES['uploadedfile']['tmp_name'][$i], $target_path ) ) {
+					if ( wpgpxmaps_move_uploaded_file( $file ) ) {
 
 						echo '<div class="notice notice-success"><p>';
 						printf(

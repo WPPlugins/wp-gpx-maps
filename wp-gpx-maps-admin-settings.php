@@ -53,6 +53,55 @@ if ( ! ( $t ) )
 if ( ! ( $po ) )
 	$po = 10;
 
+
+function write_row_checkbox($label_text, $input_name, $input_value, $input_helper ='')
+{
+return strtr('<tr>
+	<th scope="row">$left</th>
+	<td>$right <em>$helper</em></td>
+</tr>', array( 
+	'$left' => esc_html( $label_text, 'wp-gpx-maps' ), 
+	'$right' => "<input name=\"$input_name\" type=\"checkbox\" value=\"true\" ". ( true == $input_value ? 'checked' : '' ) ." onchange=\"this.value = (this.checked)\" />", 
+	'$helper' => $input_helper
+	)
+);
+	
+}
+
+function write_row_input($label_text, $input_name, $input_helper='', $input_width = 80)
+{
+return strtr('<tr>
+	<th scope="row">$left</th>
+	<td>$right <em>$helper</em></td>
+</tr>', array( 
+	'$left' => esc_html( $label_text, 'wp-gpx-maps' ), 
+	'$right' => "<input name=\"$input_name\" type=\"text\" id=\"$input_name\" value=\"".esc_attr(get_option($input_name))."\" style=\"width:{$input_width}px;\" />", 
+	'$helper' => $input_helper 
+	)
+);
+	
+}
+
+function write_row_input_color($label_text, $input_name, $input_helper='', $input_width = 80)
+{
+return strtr('<tr>
+	<th scope="row">$left</th>
+	<td>$right <em>$helper</em></td>
+</tr>', array( 
+	'$left' => esc_html( $label_text, 'wp-gpx-maps' ), 
+	'$right' => "<input name=\"$input_name\" type=\"color\" data-hex=\"true\" id=\"$input_name\" value=\"".esc_attr(get_option($input_name))."\" style=\"width:{$input_width}px;\" />", 
+	'$helper' => $input_helper 
+	)
+);
+	
+}
+
+
+function write_input($input_name, $input_width = 80)
+{
+	return "<input name=\"$input_name\" type=\"text\" id=\"$input_name\" value=\"".esc_attr(get_option($input_name))."\" style=\"width:{$input_width}px;\" />";
+}
+
 ?>
 
 <!-- The First Div (for body) starts in wp-gpx-admin.php -->
@@ -67,32 +116,12 @@ if ( ! ( $po ) )
 			</h3>
 
 			<table class="form-table">
-				<tr>
-					<th scope="row">
-					<?php esc_html_e( 'Map width:', 'wp-gpx-maps' ); ?>
-				</th>
-				<td>
-					<input name="wpgpxmaps_width" type="text" id="wpgpxmaps_width" value="<?php echo get_option( 'wpgpxmaps_width' ); ?>" style="width:50px;" />
-				</td>
-			</tr>
+			
+			<? echo write_row_input('Map width:', 'wpgpxmaps_width') ?>
+			
+			<? echo write_row_input('Map height:', 'wpgpxmaps_height') ?>
 
-			<tr>
-				<th scope="row">
-					<?php esc_html_e( 'Map height:', 'wp-gpx-maps' ); ?>
-				</th>
-				<td>
-					<input name="wpgpxmaps_height" type="text" id="wpgpxmaps_height" value="<?php echo get_option( 'wpgpxmaps_height' ); ?>" style="width:50px;" />
-				</td>
-			</tr>
-
-			<tr>
-				<th scope="row">
-					<?php esc_html_e( 'Graph height:', 'wp-gpx-maps' ); ?>
-				</th>
-				<td>
-					<input name="wpgpxmaps_graph_height" type="text" id="wpgpxmaps_graph_height" value="<?php echo get_option( 'wpgpxmaps_graph_height' ); ?>" style="width:50px;" />
-				</td>
-			</tr>
+			<? echo write_row_input('Graph height:', 'wpgpxmaps_graph_height') ?>
 
 			<tr>
 				<th scope="row">
@@ -112,54 +141,17 @@ if ( ! ( $po ) )
 					</select>
 				</td>
 			</tr>
+			
+			<? echo write_row_checkbox( 'Cache:', 'wpgpxmaps_skipcache', $skipcache, esc_html( 'Do not use cache', 'wp-gpx-maps' ) ); ?>
 
-			<tr>
-				<th scope="row">
-					<?php esc_html_e( 'Cache:', 'wp-gpx-maps' ); ?>
-				</th>
-				<td>
-					<input name="wpgpxmaps_skipcache" type="checkbox" value="true" <?php if ( true == $skipcache ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-					<i>
-						<?php esc_html_e( 'Do not use cache', 'wp-gpx-maps' ); ?>
-					</i>
-				</td>
-			</tr>
+			<? echo write_row_checkbox( 'GPX Download:', 'wpgpxmaps_download', $download, esc_html( 'Allow users to download your GPX file', 'wp-gpx-maps' ) ); ?>
 
-			<tr>
-				<th scope="row">
-					<?php esc_html_e( 'GPX Download:', 'wp-gpx-maps' ); ?>
-				</th>
-				<td>
-					<input name="wpgpxmaps_download" type="checkbox" value="true" <?php if ( true == $download ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-					<i>
-						<?php esc_html_e( 'Allow users to download your GPX file', 'wp-gpx-maps' ); ?>
-					</i>
-				</td>
-			</tr>
+			<? echo write_row_checkbox( 'Use browser GPS position:', 'wpgpxmaps_usegpsposition', $usegpsposition, esc_html( 'Allow users to use browser GPS in order to display their current position on map', 'wp-gpx-maps' ) ); ?>
 
-			<tr>
-				<th scope="row">
-					<?php esc_html_e( 'Use browser GPS position:', 'wp-gpx-maps' ); ?>
-				</th>
-				<td>
-					<input name="wpgpxmaps_usegpsposition" type="checkbox" value="true" <?php if ( true == $usegpsposition ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-					<i>
-					<?php esc_html_e( 'Allow users to use browser GPS in order to display their current position on map', 'wp-gpx-maps' ); ?>
-					</i>
-				</td>
-			</tr>
-
-			<tr>
-				<th scope="row">
-					<?php esc_html_e( 'Thunderforest API Key (Open Cycle Map):', 'wp-gpx-maps' ); ?>
-				</th>
-				<td>
-					<input name="wpgpxmaps_openstreetmap_apikey" type="text" id="wpgpxmaps_openstreetmap_apikey" value="<?php echo get_option( 'wpgpxmaps_openstreetmap_apikey' ); ?>" style="width:400px" />
-					<em>
-						<a href="'http://www.thunderforest.com/docs/apikeys/" target="_blank" rel="noopener noreferrer">Thunderforest API Key and signing in to your Thunderforest account.</a>											
-					</em>
-				</td>
-			</tr>
+			<? echo write_row_input('Thunderforest API Key (Open Cycle Map):', 
+									'wpgpxmaps_openstreetmap_apikey', 
+									'<a href="http://www.thunderforest.com/docs/apikeys/" target="_blank" rel="noopener noreferrer">Thunderforest API Key and signing in to your Thunderforest account.</a>', 
+									400 ) ?>
 
 		</table>
 
@@ -181,136 +173,28 @@ if ( ! ( $po ) )
 			</h3>
 
 			<table class="form-table">
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Summary table:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary" type="checkbox" value="true" <?php if ( true == $summary ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print summary details of your GPX track', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+			
+				<? echo write_row_checkbox( 'Summary table:', 'wpgpxmaps_summary', $summary, esc_html( 'Print summary details of your GPX track', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Total distance:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_tot_len" type="checkbox" value="true" <?php if ( true == $tot_len ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print total distance', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Total distance:', 'wpgpxmaps_summary_tot_len', $tot_len, esc_html( 'Print total distance', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Max elevation:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_max_ele" type="checkbox" value="true" <?php if ( true == $max_ele ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print max elevation', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Max elevation:', 'wpgpxmaps_summary_max_ele', $max_ele, esc_html( 'Print max elevation', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Min elevation:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_min_ele" type="checkbox" value="true" <?php if ( true == $min_ele ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print min elevation', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Min elevation:', 'wpgpxmaps_summary_min_ele', $min_ele, esc_html( 'Print min elevation', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Total climbing:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_total_ele_up" type="checkbox" value="true" <?php if ( true == $total_ele_up ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print total climbing', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Total climbing:', 'wpgpxmaps_summary_total_ele_up', $total_ele_up, esc_html( 'Print total climbing', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Total descent:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_total_ele_down" type="checkbox" value="true" <?php if ( true == $total_ele_down ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print total descent', 'wp-gpx-maps' ); ?>
-						</i>
-				</tr>
+				<? echo write_row_checkbox( 'Total descent:', 'wpgpxmaps_summary_total_ele_down', $total_ele_down, esc_html( 'Print total descent', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Average speed:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_avg_speed" type="checkbox" value="true" <?php if ( true == $avg_speed ) { echo ( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print average speed', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Average speed:', 'wpgpxmaps_summary_avg_speed', $avg_speed, esc_html( 'Print average speed', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Average cadence:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_avg_cad" type="checkbox" value="true" <?php if ( true == $avg_cad ) { echo ( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print average cadence', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Average cadence:', 'wpgpxmaps_summary_avg_cad', $avg_cad, esc_html( 'Print average cadence', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Average heart rate:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_avg_hr" type="checkbox" value="true" <?php if ( true == $avg_hr ) { echo ( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print average heart rate', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Average heart rate:', 'wpgpxmaps_summary_avg_hr', $avg_hr, esc_html( 'Print average heart rate', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Average temperature:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_avg_temp" type="checkbox" value="true" <?php if ( true == $avg_temp ) { echo ( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print average temperature', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Average temperature:', 'wpgpxmaps_summary_avg_temp', $avg_temp, esc_html( 'Print average temperature', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Total time:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_summary_total_time" type="checkbox" value="true" <?php if ( true == $total_time ) { echo ( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Print total time', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Total time:', 'wpgpxmaps_summary_total_time', $total_time, esc_html( 'Print total time', 'wp-gpx-maps' ) ); ?>
 
 			</table>
 
@@ -401,98 +285,39 @@ if ( ! ( $po ) )
 					</td>
 				</tr>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Map line color:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_map_line_color" type="color" data-hex="true" value="<?php echo get_option( 'wpgpxmaps_map_line_color' ); ?>" />
-					</td>
-				</tr>
+				<? echo write_row_input_color('Map line color:', 'wpgpxmaps_map_line_color' ) ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'On mouse scroll wheel:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_zoomonscrollwheel" type="checkbox" value="true" <?php if ( true == $zoomonscrollwheel ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Enable zoom', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'On mouse scroll wheel:', 'wpgpxmaps_zoomonscrollwheel', $zoomonscrollwheel, esc_html( 'Enable zoom', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Waypoints support:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_show_waypoint" type="checkbox" value="true" <?php if ( true == $showW ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Show waypoints', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Waypoints support:', 'wpgpxmaps_show_waypoint', $showW, esc_html( 'Show waypoints', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Start track icon:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_map_start_icon" type="text" value="<?php echo get_option( 'wpgpxmaps_map_start_icon' ); ?>" style="width:400px" />
-						<em>
-							<?php esc_html_e( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ); ?>
-						</em>
-					</td>
-				</tr>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'End track icon:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_map_end_icon" type="text" value="<?php echo get_option( 'wpgpxmaps_map_end_icon' ); ?>" style="width:400px" />
-						<em>
-							<?php esc_html_e( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ); ?>
-						</em>
-					</td>
-				</tr>
-
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Current position icon:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_map_current_icon" type="text" value="<?php echo get_option( 'wpgpxmaps_map_current_icon' ); ?>" style="width:400px" />
-						<em>
-							<?php esc_html_e( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ); ?>
-						</em>
-					</td>
-				</tr>
-
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Current GPS position icon:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_currentpositioncon" type="text" value="<?php echo get_option( 'wpgpxmaps_currentpositioncon' ); ?>" style="width:400px" />
-						<em>
-							<?php esc_html_e( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ); ?>
-						</em>
-					</td>
-				</tr>
-
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Custom waypoint icon:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_map_waypoint_icon" type="text" value="<?php echo get_option( 'wpgpxmaps_map_waypoint_icon' ); ?>" style="width:400px" />
-						<em>
-							<?php esc_html_e( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ); ?>
-						</em>
-					</td>
-				</tr>
+				<? echo write_row_input('Start track icon:', 
+										'wpgpxmaps_map_start_icon', 
+										esc_html( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ), 
+										400 ) ?>
+										
+				<? echo write_row_input('End track icon:', 
+										'wpgpxmaps_map_end_icon', 
+										esc_html( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ), 
+										400 ) ?>
+										
+				<? echo write_row_input('Current position icon:', 
+										'wpgpxmaps_map_current_icon', 
+										esc_html( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ), 
+										400 ) ?>
+										
+										
+				<? echo write_row_input('Current GPS position icon:', 
+										'wpgpxmaps_currentpositioncon', 
+										esc_html( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ), 
+										400 ) ?>
+										
+				<? echo write_row_input('Custom waypoint icon:', 
+										'wpgpxmaps_map_waypoint_icon', 
+										esc_html( '(URL to image) Leave empty to hide.', 'wp-gpx-maps' ), 
+										400 ) ?>
+									
 
 			</table>
 
@@ -515,27 +340,9 @@ if ( ! ( $po ) )
 
 			<table class="form-table">
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Altitude:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input type="checkbox" <?php if ( true == $showEle ) { echo( 'checked' ); } ?> onchange="wpgpxmaps_show_elevation.value = this.checked" onload="wpgpxmaps_show_elevation.value = this.checked" />
-						<i>
-							<?php esc_html_e( 'Show altitude', 'wp-gpx-maps' ); ?>
-						</i>
-						<input name="wpgpxmaps_show_elevation" type="hidden" value="<?php echo $showEle; ?>">
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Altitude:', 'wpgpxmaps_show_elevation', $showEle, esc_html( 'Show altitude', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Altitude line color:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_graph_line_color" type="color" data-hex="true" value="<?php echo get_option( 'wpgpxmaps_graph_line_color' ); ?>" />
-					</td>
-				</tr>
+				<? echo write_row_input_color('Altitude line color:', 'wpgpxmaps_graph_line_color' ) ?>
 
 				<tr>
 					<th scope="row">
@@ -588,36 +395,19 @@ if ( ! ( $po ) )
 						<?php esc_html_e( 'Altitude display offset:', 'wp-gpx-maps' ); ?>
 					</th>
 					<td>
-						<?php esc_html_e( 'From', 'wp-gpx-maps' ); ?>
-						<input name="wpgpxmaps_graph_offset_from1" type="text" value="<?php echo get_option( 'wpgpxmaps_graph_offset_from1' ); ?>" style="width:50px;" />
+						<?php esc_html_e( 'From', 'wp-gpx-maps' ); ?>					
+						<? echo write_input('wpgpxmaps_graph_offset_from1') ?>
 						<?php esc_html_e( 'to', 'wp-gpx-maps' ); ?>
-						<input name="wpgpxmaps_graph_offset_to1" type="text" value="<?php echo get_option( 'wpgpxmaps_graph_offset_to1' ); ?>" style="width:50px;" />
+						<? echo write_input('wpgpxmaps_graph_offset_to1') ?>
 						<em>
 							<?php esc_html_e( '(leave empty for auto scale)', 'wp-gpx-maps' ); ?>
 						</em>
 					</td>
 				</tr>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Speed:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_show_speed" type="checkbox" value="true" <?php if ( true == $showSpeed ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Show speed', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
-
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Speed line color:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_graph_line_color_speed" type="color" data-hex="true" value="<?php echo get_option( 'wpgpxmaps_graph_line_color_speed' ); ?>" />
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Speed:', 'wpgpxmaps_show_speed', $showSpeed, esc_html( 'Show speed', 'wp-gpx-maps' ) ); ?>
+		
+				<? echo write_row_input_color('Speed line color:', 'wpgpxmaps_graph_line_color_speed' ) ?>
 
 				<tr>
 					<th scope="row">
@@ -677,98 +467,30 @@ if ( ! ( $po ) )
 					</th>
 					<td>
 						<?php esc_html_e( 'From', 'wp-gpx-maps' ); ?>
-						<input name="wpgpxmaps_graph_offset_from2" type="text" value="<?php echo get_option( 'wpgpxmaps_graph_offset_from2' ); ?>" style="width:50px;" />
+						<? echo write_input('wpgpxmaps_graph_offset_from2') ?>
 						<?php esc_html_e( 'to', 'wp-gpx-maps' ); ?>
-						<input name="wpgpxmaps_graph_offset_to2" type="text" value="<?php echo get_option( 'wpgpxmaps_graph_offset_to2' ); ?>" style="width:50px;" />
+						<? echo write_input('wpgpxmaps_graph_offset_to2') ?>
 						<em>
 							<?php esc_html_e( '(leave empty for auto scale)', 'wp-gpx-maps' ); ?>
 						</em>
 					</td>
 				</tr>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Heart rate (where aviable):', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_show_hr" type="checkbox" value="true" <?php if ( true == $showHr ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Show heart rate', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Heart rate (where aviable):', 'wpgpxmaps_show_hr', $showHr, esc_html( 'Show heart rate', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Heart rate line color:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_graph_line_color_hr" type="color" data-hex="true" value="<?php echo get_option( 'wpgpxmaps_graph_line_color_hr' ); ?>" />
-					</td>
-				</tr>
+				<? echo write_row_input_color( 'Heart rate line color:', 'wpgpxmaps_graph_line_color_hr' ) ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Temperature (where aviable):', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_show_atemp" type="checkbox" value="true" <?php if ( true == $showAtemp ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Show temperature', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Temperature (where aviable):', 'wpgpxmaps_show_atemp', $showAtemp, esc_html( 'Show temperature', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Temperature line color:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_graph_line_color_atemp" type="color" data-hex="true" value="<?php echo get_option( 'wpgpxmaps_graph_line_color_atemp' ); ?>" />
-					</td>
-				</tr>
+				<? echo write_row_input_color('Temperature line color:', 'wpgpxmaps_graph_line_color_atemp' ) ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Cadence (where aviable):', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_show_cadence" type="checkbox" value="true" <?php if ( true == $showCad ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Show cadence', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Cadence (where aviable):', 'wpgpxmaps_show_cadence', $showCad, esc_html( 'Show cadence', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Cadence line color:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_graph_line_color_cad" type="color" data-hex="true" value="<?php echo get_option( 'wpgpxmaps_graph_line_color_cad' ); ?>" />
-					</td>
-				</tr>
+				<? echo write_row_input_color('Cadence line color:', 'wpgpxmaps_graph_line_color_cad' ) ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Grade:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_show_grade" type="checkbox" value="true" <?php if ( true == $showGrade ) { echo( 'checked' ); } ?> onchange="this.value = (this.checked)" />
-						<i>
-							<?php esc_html_e( 'Show grade - BETA (Grade values depends on your GPS accuracy. If you have a poor GPS accuracy they might be totally wrong!)', 'wp-gpx-maps' ); ?>
-						</i>
-					</td>
-				</tr>
+				<? echo write_row_checkbox( 'Grade:', 'wpgpxmaps_show_grade', $showGrade, esc_html( 'Show grade - BETA (Grade values depends on your GPS accuracy. If you have a poor GPS accuracy they might be totally wrong!)', 'wp-gpx-maps' ) ); ?>
 
-				<tr>
-					<th scope="row">
-						<?php esc_html_e( 'Grade line color:', 'wp-gpx-maps' ); ?>
-					</th>
-					<td>
-						<input name="wpgpxmaps_graph_line_color_grade" type="color" data-hex="true" value="<?php echo get_option( 'wpgpxmaps_graph_line_color_grade' ); ?>" />
-					</td>
-				</tr>
+				<? echo write_row_input_color('Grade line color:', 'wpgpxmaps_graph_line_color_grade' ) ?>
 
 			</table>
 
