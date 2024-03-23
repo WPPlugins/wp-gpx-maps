@@ -9,6 +9,9 @@ function wpgpxmaps_admin_init() {
 
 	wpgpxmaps_plugin_upgrade();
 
+	if (!current_user_can( 'manage_options' ))
+		return;	
+
 	if ( get_site_option( 'wpgpxmaps_show_notice' ) == 1 ) {
 		if ( is_multisite() ) {
 			add_action( 'network_admin_notices', 'wpgpxmaps_show_update_notice' );
@@ -92,6 +95,7 @@ function wpgpxmaps_plugin_upgrade() {
 function wpgpxmaps_show_update_notice() {
 
 	if ( ! current_user_can( 'manage_options' ) ) return;
+
 	$class    = 'notice is-dismissible';
 	$message  = '<strong>' .
 		sprintf(

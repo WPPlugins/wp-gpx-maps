@@ -3,7 +3,7 @@
  * Plugin Name: WP-GPX-Maps
  * Plugin URI: http://www.devfarm.it/
  * Description: Draws a GPX track with altitude chart
- * Version: 1.7.07
+ * Version: 1.7.08
  * Author: Bastianon Massimo
  * Author URI: http://www.devfarm.it/
  * Text Domain: wp-gpx-maps
@@ -17,7 +17,7 @@
 /**
  * Version of the plugin
  */
-define( 'WPGPXMAPS_CURRENT_VERSION', '1.7.07' );
+define( 'WPGPXMAPS_CURRENT_VERSION', '1.7.08' );
 
 require 'wp-gpx-maps-utils.php';
 require 'wp-gpx-maps-admin.php';
@@ -87,9 +87,6 @@ function wpgpxmaps_enqueue_scripts_admin( $hook ) {
 		/* Admin Style CSS */
 		wp_register_style( 'admin-style', plugins_url( 'css/admin-style.css', __FILE__ ), array(), '1.0.0' );
 		wp_enqueue_style( 'admin-style' );
-		/* mColorPicker */
-		wp_register_script( 'mColorPicker', plugins_url( '/js/mColorPicker_min.js', __FILE__ ), array(), '1.0 r39' );
-		wp_enqueue_script( 'mColorPicker' );
 		/* bootstrap-table */
 		wp_register_script( 'bootstrap-table', plugins_url( '/js/bootstrap-table.js', __FILE__ ), array(), '1.13.2' );
 		wp_enqueue_script( 'bootstrap-table' );
