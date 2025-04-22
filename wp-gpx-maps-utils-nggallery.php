@@ -1,9 +1,5 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
-
 function wpgpxmaps_isNGGalleryActive() {
 	if ( ! function_exists( 'is_plugin_active' ) ) {
 		require_once( wp_gpx_maps_sitePath() . '/wp-admin/includes/plugin.php' );
@@ -25,15 +21,12 @@ function getNGGalleryImages( $ngGalleries, $ngImages, $dt, $lat, $lon, $dtoffset
 	$galids = explode( ',', $ngGalleries );
 	$imgids = explode( ',', $ngImages );
 
-	if ( ! wpgpxmaps_isNGGalleryActive() || ! class_exists( 'nggdb' ) )
-	return $result;
+	if ( ! wpgpxmaps_isNGGalleryActive() )
+	return '';
 	try {
 		$pictures = array();
 		foreach ( $galids as $g ) {
-			$gallery = nggdb::get_gallery( $g );
-			if ( is_array( $gallery ) ) {
-				$pictures = array_merge( $pictures, $gallery );
-			}
+			$pictures = array_merge( $pictures, nggdb::get_gallery( $g ) );
 		}
 		foreach ( $imgids as $i ) {
 			array_push( $pictures, nggdb::find_image( $i ) );
@@ -121,11 +114,16 @@ function getNGGalleryImages( $ngGalleries, $ngImages, $dt, $lat, $lon, $dtoffset
 			}
 			/* END FIX NEXT GEN GALLERY PRO */
 		}
+		else
+		{
+			echo "no C_Displayed_Gallery_Renderer ";
+		}
 		/* END FIX NEXT GEN GALLERY 2.x */
 
-	} catch ( Throwable $e ) {
-		$error .= 'Error When Retrieving NextGen Gallery galleries/images: ' . $e->getMessage() . ' ';
-	}
+	} catch ( Exception $e ) {
+		$error .= $e->getMessage();
+		$error .= "Error When Retrieving NextGen Gallery galleries/images: $e ";
+	}	
 	return $result;
 }
 
@@ -134,8 +132,6 @@ function getNGGalleryImages( $ngGalleries, $ngImages, $dt, $lat, $lon, $dtoffset
 // $lat : all gpx latitude
 // $lon : all gpx longitude
 function findItemCoordinate( $imgdt, $dt, $lat, $lon ) {
-	if ( ! is_array( $dt ) )
-		return null;
 	$prevdt = 0;
 	foreach ( array_keys( $dt ) as $i ) {
 		if ( $i != 0 && $imgdt >= $prevdt && $imgdt <= $dt[$i] ) {
@@ -161,13 +157,13 @@ function getExifGps( $exifCoord, $hemi ) {
 
 function gps2Num( $coordPart ) {
 
-	$parts = explode( '/', (string) $coordPart );
+	$parts = explode( '/', $coordPart );
 
 	if ( count( $parts ) <= 0 )
 		return 0;
 
 	if ( count( $parts ) == 1 )
-		return floatval( $parts[0] );
+		return $parts[0];
 
 	$lat = floatval( $parts[0] );
 	$lon = floatval( $parts[1] );
