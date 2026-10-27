@@ -1,4 +1,8 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 /**
  * Help Tab
  *
@@ -14,6 +18,11 @@
 	<div class="wpgpxmaps-container-tab-faq">
 
 		<div class="wpgpxmaps-tab-faq">
+
+			<p>
+				<?php esc_html_e( 'WP GPX Maps is free and open source. If it is useful to you, you can support its development:', 'wp-gpx-maps' ); ?>
+				<a href="https://github.com/sponsors/bastianonm" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Sponsor on GitHub', 'wp-gpx-maps' ); ?></a>
+			</p>
 
 			<h3 class="title"><?php esc_html_e( 'FAQ', 'wp-gpx-maps' ); ?></h3>
 
@@ -597,7 +606,7 @@
 				<tr>
 					<td>chartFrom2</td>
 					<td>
-						<?php esc_html( 'Minimum value for speed chart', 'wp-gpx-maps' ); ?>
+						<?php esc_html_e( 'Minimum value for speed chart', 'wp-gpx-maps' ); ?>
 					</td>
 					<td></td>
 					<td>
