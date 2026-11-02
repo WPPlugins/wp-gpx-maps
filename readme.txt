@@ -6,7 +6,7 @@ Tags: gpx, maps, track, leaflet, elevation
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.10.01
+Stable tag: 1.10.02
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,14 @@ WP GPX Maps turns a GPX, FIT, TCX or KML file into an interactive map and charts
 See how it works in under three minutes: the block, the shortcode, the charts, 3D maps and activities.
 
 https://www.youtube.com/watch?v=n55Yzw2ig7A
+
+= Fast, also with very long tracks =
+
+The map code is loaded only on the pages that show a map, and every map starts when it gets near the screen. Even long-distance trails open in a second or two. See them live:
+
+* [Camino Francés](https://devfarm.it/camino-frances-saint-jean-pied-de-port-to-santiago/): 769 km, 32,962 points, a 2 MB GPX file
+* [Alta Via 1 of the Dolomites](https://devfarm.it/alta-via-1-of-the-dolomites-lago-di-braies-to-belluno/): 120 km, 7,441 points
+* [Alta Via degli Eroi on Monte Grappa](https://devfarm.it/alta-via-degli-eroi-feltre-to-bassano-over-monte-grappa/): 40 km over the First World War front line
 
 = Maps =
 
@@ -150,6 +158,9 @@ Yes, WP GPX Maps is free and open source (GPLv2 or later).
 7. The GPX Map block in the block editor: live preview and options in the sidebar.
 
 == Changelog ==
+
+= 1.10.02 =
+* Fix: the max grade in the summary is measured over about 200 m instead of 100 m, so a small elevation error of the GPS no longer gives grades like 50-70% (tested also on 30,000-point tracks); the track colors by grade do not change
 
 = 1.10.01 =
 * Fix: the "Reduce GPX" and "Cache" checkboxes in the settings had labels that said the opposite of what they do: they are now "Keep all GPX points (do not reduce)" and "Do not use the cache" (the saved settings do not change)
@@ -451,6 +462,9 @@ Yes, WP GPX Maps is free and open source (GPLv2 or later).
 * nextgen gallery display bug fixes
 
 == Upgrade Notice ==
+
+= 1.10.02 =
+More realistic max grade in the summary.
 
 = 1.10.01 =
 Clearer labels for the "Reduce GPX" and "Cache" settings, and the settings page can be translated.
