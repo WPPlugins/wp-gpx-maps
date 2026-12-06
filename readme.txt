@@ -1,12 +1,12 @@
 ﻿=== WP GPX Maps – GPX, FIT & KML maps with elevation profile ===
 
 Contributors: bastianonm, Stephan Klein, Michel Selerin, TosattoSimonePio, Kniebremser
-Donate link: https://github.com/sponsors/bastianonm
+Donate link: https://ko-fi.com/devfarm
 Tags: gpx, hiking, cycling, elevation profile, map
-Requires at least: 6.5
+Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.13.03
+Stable tag: 1.17.00
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,23 +55,37 @@ Total distance, maximum and minimum elevation, total climbing and descent, avera
 A map drawn by JavaScript is invisible to ChatGPT, Perplexity, Google AI Overviews and other AI assistants, to search engines and to screen readers: they read the text of the page, not the map. WP GPX Maps also describes every track in the page itself:
 
 * **Text description** of the route, e.g. "Map of the route Sentiero 157: 4.38 km, 145 m of climbing and 376 m of descent, elevation between 1,315 m and 1,580 m, time 01:54:36. It starts at ... and ends at ...", linked to the map for screen readers. Not shown on the page by default, or shown under the map (`description="visible"`).
-* **Structured data** (schema.org `TouristTrip` in JSON-LD) with distance, climbing and descent, highest and lowest point, time and the line of the route, so AI assistants and search engines can answer questions like "how long is this hike?" with the right numbers. The track file is linked only when you allow its download.
+* **Structured data** (schema.org `TouristTrip` in JSON-LD) with distance, climbing and descent, highest and lowest point, time, the line of the route, the start and finish and the waypoints shown on the map (each with its coordinates and a link to OpenStreetMap), so AI assistants and search engines can answer questions like "how long is this hike?" with the right numbers. The track file is linked only when you allow its download.
 * Both can be turned off in **Settings > WP GPX Maps** or for one map (`description="false"`, `structureddata="false"`), and changed by developers with the `wpgpxmaps_track_description` and `wpgpxmaps_structured_data` filters.
 
 = Easy to use =
 
 * **GPX Map block** for the block editor with live preview: pick an uploaded GPX file from a list and set every option in the sidebar.
+* **GPX Map widget for Elementor**, with the same options and a live preview in the Elementor editor.
+* **Works with WP Travel Engine**: add the track of a trek or a tour in the trip editor and the trip page shows the map and elevation profile in the Map tab, plus distance, climbing and highest point in the trip facts. One file per day for trips in stages.
 * Upload your track files in the **Media Library**, like images: they are organized by month, searchable and attached to the post. Or keep them in **Settings > WP GPX Maps > Tracks** (editors and authors can upload their own files).
 * Every option has a default in the settings, so a simple `[sgpx gpx="/wp-content/uploads/gpx/my-track.gpx"]` is enough.
 * **GPX** 1.0 and 1.1 (Garmin and Strava extensions: heart rate, cadence, temperature), **FIT** files from Garmin, Wahoo and other devices, **TCX** and **KML / KMZ**, multi-track files.
 * Fast pages: the map style is loaded only on the pages with a map, and every map downloads its code only when it gets near the screen (lazy load). Cache of the processed tracks, works with PHP 7.4 to 8.4.
+
+= WP GPX Maps Pro (coming soon) =
+
+A separate add-on for sites whose readers go out on the routes. The free plugin keeps every feature: Pro adds new ones.
+
+* **Offline maps and navigation**: readers save the route on the phone and follow it in the mountains without signal, with distance and climb left and an off-route warning.
+* **Stages planner**: the route split in days that end at the huts along the way.
+* **Weather and sun along the route** at the passage times, real sunrise and sunset.
+* **Story maps** that follow the text as readers scroll, and a **map of all your routes** with filters by activity, distance and climb.
+* Estimated times (CAI times for hiking), MTB difficulty, steep slopes for ski touring, an image for social media and more.
+
+[Compare Free and Pro, and get notified at launch](https://devfarm.it/wp-gpx-maps-free-vs-pro/?utm_source=wp-gpx-maps&utm_medium=readme#waitlist) with a launch discount.
 
 = Support and development =
 
 * Questions and bug reports: the [support forum](https://wordpress.org/support/plugin/wp-gpx-maps/).
 * Development, issues and pull requests: [GitHub](https://github.com/devfarm-it/wp-gpx-maps).
 * Translations: [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/wp-gpx-maps/).
-* Support the development: [GitHub Sponsors](https://github.com/sponsors/bastianonm).
+* Support the development: [Ko-fi](https://ko-fi.com/devfarm).
 
 Icons made by [Freepik](https://www.freepik.com/) from [www.flaticon.com](https://www.flaticon.com/), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
@@ -83,6 +97,14 @@ Icons made by [Freepik](https://www.freepik.com/) from [www.flaticon.com](https:
 1. Optional: in **Settings > WP GPX Maps** set the defaults for all the maps, a Thunderforest API key for the Thunderforest maps or a MapBox API key for the MapBox maps and 3D terrain.
 
 == Frequently Asked Questions ==
+
+= Does it work with Elementor? =
+
+Yes. With Elementor active, search for **GPX Map** in the widgets panel and drag it into the page: choose an uploaded track file (or type its path or URL) and set the map, chart and summary in the panel. Options left on "Plugin setting" use the values of **Settings > WP GPX Maps**, like the block and the shortcode. With other page builders use the `[sgpx]` shortcode in a text or shortcode element.
+
+= Does it work with WP Travel Engine? =
+
+Yes. With WP Travel Engine active, the trip editor has a **GPX Map** box: choose the track file (GPX, FIT, TCX or KML from the Media Library), or one file per day separated by commas for a trip in stages. The trip page then shows the map and the elevation profile in the **Map** tab, instead of the map image or iframe of the trip or above it, and adds distance, total climbing and highest point to the trip facts. The Map tab must be enabled in the WP Travel Engine settings; map type, colors and chart come from **Settings > WP GPX Maps**.
 
 = Do I need an API key? =
 
@@ -125,7 +147,7 @@ The complete list with the current defaults is in **Settings > WP GPX Maps > Hel
 
 = What happens with very large GPX files? =
 
-The plugin skips points closer than 10 meters (`pointsoffset`) and can keep about 200 points for the map and the chart, then caches the result, so even long tracks load fast.
+The plugin reads GPX files point by point, without loading the whole file in memory, and caches the result. On the map and the chart it keeps a point every 10 meters (`pointsoffset`), and at most 10,000 points: a trip of thousands of kilometres (a motorbike tour, a long bike-packing trip, a whole Camino) keeps a point every few hundred meters, so the page stays fast. Distance, climbing and the other statistics are computed on all the points read; a single track keeps at most 50,000 of them, thinned by distance.
 
 = How do I keep many GPX files organized? =
 
@@ -147,9 +169,17 @@ The plugin loads the map style only on the pages whose posts contain the block o
 
 Yes. Besides the map, every map prints a short text description of the route and schema.org structured data (JSON-LD) with distance, elevation, time and the route line. AI assistants, search engines and screen readers read them even though they can't run the map. The description is not shown on the page unless you choose so; you can turn both off in the settings.
 
+= Will the structured data improve my ranking on Google or Google Maps? =
+
+Not by itself, and no plugin can promise that. Google does not show a special result for routes (schema.org `TouristTrip`) and says that structured data is not a ranking factor, and Google Maps does not read the pages of your site. What the structured data does is make the facts of the route (distance, climbing, start, finish, the places along the way) readable by machines: search engines and AI assistants can understand what the page is about and answer questions like "how long is this hike?" or "where does it start?" with your numbers. Waypoints are included only when the map shows them.
+
 = Is it free? =
 
-Yes, WP GPX Maps is free and open source (GPLv2 or later).
+Yes, WP GPX Maps is free and open source (GPLv2 or later), and every feature it has stays free.
+
+= Is there a Pro version? =
+
+WP GPX Maps Pro is a separate add-on, coming soon, for sites that publish routes for people who will walk or ride them: offline maps and navigation on the phone, stages that end at the huts, weather and sun along the route, story maps, a map of all your routes with filters and more. It does not unlock anything in the free plugin. [See what Pro adds and get notified at launch](https://devfarm.it/wp-gpx-maps-free-vs-pro/?utm_source=wp-gpx-maps&utm_medium=readme#waitlist), with a launch discount for the people on the list.
 
 == Screenshots ==
 
@@ -162,6 +192,43 @@ Yes, WP GPX Maps is free and open source (GPLv2 or later).
 7. The GPX Map block in the block editor: live preview and options in the sidebar.
 
 == Changelog ==
+
+= 1.17.00 =
+* Fix: very long tracks (thousands of kilometres, hundreds of thousands of points) no longer run out of PHP memory: GPX files are read point by point, and a track keeps at most 50,000 points, thinned by distance
+* Change: the map and the chart show at most 10,000 points of a track, so long trips load fast; distance and climbing are still computed on all the points
+* New filters wpgpxmaps_max_track_points and wpgpxmaps_max_map_points
+
+= 1.16.02 =
+* Change: the "Support the development" links go to Ko-fi
+
+= 1.16.01 =
+* Fix: the GPX Map box of the WP Travel Engine trip editor no longer overflows the sidebar of the block editor (shorter labels for the Map tab position)
+
+= 1.16.00 =
+* New: works with WP Travel Engine. A GPX Map box in the trip editor (track file, or one file per day), the map and elevation profile in the Map tab of the trip page, and distance, climbing and highest point in the trip facts. Filters wpgpxmaps_travel_engine_shortcode_atts and wpgpxmaps_travel_engine_facts
+
+= 1.15.00 =
+* New: GPX Map widget for Elementor, with the options of the block (file, map engine and style, colors, markers, charts, summary) and a live preview in the editor. Options left on "Plugin setting" use the values of Settings > WP GPX Maps
+* New: complete Italian and German translations, and the missing French and Spanish strings, included with the plugin until the language packs of translate.wordpress.org are complete
+* Fix: a map could start twice when an editor ran its script again (block editor before WordPress 6.3, Elementor)
+
+= 1.14.03 =
+* WP GPX Maps Pro is coming: a notice shown once to administrators, three days after the update (two buttons, both hide it for good), a closed "More with WP GPX Maps Pro" panel in the block sidebar and a section in this page. Nothing changes in the free plugin and nothing is shown when Pro is active
+
+= 1.14.02 =
+* Works again on WordPress 6.0 to 6.4: sites that could not update from 1.7 because of the WordPress 6.5 requirement can now update
+* Fix: on WordPress versions before 6.3 the map preview of the block started twice in the editor and the chart showed an error
+* Fix: after an update the block editor could keep using an old copy of the block script from the browser cache
+
+= 1.14.01 =
+* Security fix: the texts of waypoints and photos are now always escaped in the map popups of the Leaflet engine. Update recommended. Thanks to the security researcher who reported it responsibly
+
+= 1.14.00 =
+* Structured data: the route now also lists its start and finish (one place for a loop) and the waypoints shown on the map, in the order they are met along the way, each as a schema.org Place with its coordinates (and elevation for waypoints) and a link to the point on OpenStreetMap. Waypoints hidden on the map, for example in a WP GPX Maps Pro treasure hunt, stay out
+* New FAQ: what structured data can and cannot do for search engines
+
+= 1.13.04 =
+* Fix: total climbing and descent were far too high on tracks with noisy GPS elevation, because every small up and down was added (a hike between 1,515 and 1,827 m showed 1,608 m of climbing). Changes under 5 meters are now ignored as noise, while real climbs are still counted whole: the same hike now shows 605 m. Tracks from planners and barometric devices change little (about 5% less). Developers can change the 5 meters with the new `wpgpxmaps_climb_threshold` filter (0 gives the old numbers)
 
 = 1.13.03 =
 * Privacy (GDPR): the default waypoint flag and current position icons are now part of the plugin, so maps no longer load anything from maps.google.com and no longer send the IP address of visitors to Google. Thanks to hupe13 for the report
@@ -508,6 +575,27 @@ Yes, WP GPX Maps is free and open source (GPLv2 or later).
 * nextgen gallery display bug fixes
 
 == Upgrade Notice ==
+
+= 1.17.00 =
+Very long trips (thousands of kilometres) now work and load fast.
+
+= 1.16.00 =
+Map and elevation profile on WP Travel Engine trip pages, from a GPX, FIT, TCX or KML file.
+
+= 1.15.00 =
+New GPX Map widget for Elementor, and complete Italian and German translations.
+
+= 1.14.02 =
+Works again on WordPress 6.0 to 6.4. Sites still on 1.7 because of the WordPress 6.5 requirement can now update.
+
+= 1.14.01 =
+Security fix for the map popups of the Leaflet engine. Update recommended.
+
+= 1.14.00 =
+Start, finish and waypoints of every route in the structured data for search engines and AI assistants.
+
+= 1.13.04 =
+More realistic total climbing and descent on tracks with noisy GPS elevation.
 
 = 1.13.03 =
 Maps no longer load icons from Google (GDPR).
